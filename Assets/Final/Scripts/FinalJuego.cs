@@ -7,8 +7,10 @@ using UnityEngine.UI;
 /// <summary>
 /// El final de Beyond Small. Con las 4 baterias puestas la cabina queda encendida; al entrar en ella empieza
 /// la cinematica: la maquina se sobrecarga, chispas verdes suben por la cabina, el jugador mira hacia arriba,
-/// un destello blanco y... vuelve a su tamaño. Amanece; el personaje, ya grande, mira el salon que antes era
-/// enorme. Fundido a negro y CreditosFinal (estadisticas, fotos y creditos) con musica propia.
+/// un destello blanco y... vuelve a su tamaño y a su epoca: al encogerse habia viajado 50 años al futuro (por eso
+/// el salon era una ruina) y al crecer regresa. El personaje, ya grande, mira el salon de antes, limpio y entero
+/// (SalonRestaurado): pupitres, libreros, la mesa de ciencias, el jardin cuidado tras las ventanas, el pizarron.
+/// Fundido a negro y CreditosFinal (estadisticas, fotos y creditos) con musica propia.
 /// Mantener ENTER salta la cinematica. Lo crea GestorPartida.
 /// </summary>
 public class FinalJuego : MonoBehaviour
@@ -128,11 +130,17 @@ public class FinalJuego : MonoBehaviour
         blanco.color = Color.white;
         if (saltar) { yield return Saltar(); yield break; }
 
-        // 4. en blanco: amanece, la maquina descansa y el jugador, grande, sale frente a la cabina
+        // 4. en blanco: vuelve a su epoca. La ruina desaparece y queda el salon de hace 50 años, de dia;
+        //    la maquina descansa y el jugador, grande, sale frente a la cabina
         maq.sobrecarga = 0f;
         if (chispas != null) { chispas.Stop(); Destroy(chispas.gameObject, 4f); }
-        var dn = DayNightCycle.Instance;
-        if (dn != null) { dn.hora = 7.4f; dn.pausado = true; dn.AplicarAhora(); }
+        var salon = SalonRestaurado.Instancia;
+        if (salon != null) salon.Aplicar();
+        else
+        {   // sin salon restaurado (escena vieja): al menos amanece
+            var dn = DayNightCycle.Instance;
+            if (dn != null) { dn.hora = 7.4f; dn.pausado = true; dn.AplicarAhora(); }
+        }
         inclinarCabeza = 0f;
         Vector3 fuera = L(0f, 0f, 30f); fuera.y = ZonaJuego.alturaPiso;
         Colocar(fuera, R, EscalaGrande);
@@ -144,18 +152,43 @@ public class FinalJuego : MonoBehaviour
         Vector3 F = R * Vector3.forward, Dch = R * Vector3.right;
         float alto = 2.16f * EscalaGrande;
         StartCoroutine(Pensar(2.5f, "...ahora todo se ve tan pequeño."));
-        StartCoroutine(Pensar(8.5f, "Fue una gran aventura."));
-        yield return Plano(14f, t =>
+        StartCoroutine(Pensar(10.5f, "Y el salon... esta como lo deje."));
+        StartCoroutine(Pensar(18f, "Volvi a casa. Fue una gran aventura."));
+        Vector3 hombro = fuera - F * 14f + Dch * 10f + Vector3.up * (alto * 1.15f);              // sobre su hombro
+        Vector3 fondo = fuera + F * 70f + Vector3.up * 2f;                                        // el rincon del fondo: libreros y pupitres
+        yield return Plano(12f, t =>
         {
             blanco.color = new Color(1f, 1f, 1f, 1f - Mathf.Clamp01(t / 0.22f));
             inclinarCabeza = Mathf.Lerp(0f, 18f, Suave(Mathf.Clamp01((t - 0.45f) / 0.4f)));     // mira hacia abajo, al salon
             float u = Suave(Mathf.Clamp01((t - 0.12f) / 0.8f));
             Vector3 a = fuera + F * 26f + Dch * 12f + Vector3.up * 2.5f;                          // a ras del suelo, frente a el
-            Vector3 b = fuera - F * 14f + Dch * 10f + Vector3.up * (alto * 1.15f);                // sobre su hombro
-            Vector3 p = Vector3.Lerp(a, b, u) + (Dch * 14f + Vector3.up * 4f) * Mathf.Sin(u * Mathf.PI);   // lo rodea al subir
-            Vector3 ob = Vector3.Lerp(fuera + Vector3.up * alto * 0.75f, fuera + F * 70f + Vector3.up * 2f, Suave(Mathf.Clamp01((t - 0.3f) / 0.7f)));
+            Vector3 p = Vector3.Lerp(a, hombro, u) + (Dch * 14f + Vector3.up * 4f) * Mathf.Sin(u * Mathf.PI);   // lo rodea al subir
+            Vector3 ob = Vector3.Lerp(fuera + Vector3.up * alto * 0.75f, fondo, Suave(Mathf.Clamp01((t - 0.3f) / 0.7f)));
             Mirar(p, ob, 0f);
         });
+
+        // 5b. recorre el salon con la mirada: de los libreros del fondo, por las ventanas (el jardin, la mesa de
+        //     ciencias, el telescopio) hasta el pizarron. La camara se aparta de la cabina para que no tape la vista
+        if (!saltar)
+        {
+            Vector3 fin = new Vector3(-34f, 38f, 8f);                                             // sobre la consola, lejos del vidrio
+            Vector3 pizarron = new Vector3(-9f, 26f, 79f);
+            Vector3 d0 = fondo - hombro, d1 = pizarron - fin;
+            float yaw0 = Mathf.Atan2(d0.x, d0.z) * Mathf.Rad2Deg, yaw1 = Mathf.Atan2(d1.x, d1.z) * Mathf.Rad2Deg;
+            while (yaw1 < yaw0) yaw1 += 360f;                                                     // siempre girando por la pared de las ventanas
+            if (yaw1 - yaw0 > 300f) yaw1 -= 360f;
+            float cae0 = d0.y / new Vector2(d0.x, d0.z).magnitude, cae1 = d1.y / new Vector2(d1.x, d1.z).magnitude;
+            yield return Plano(12.5f, t =>
+            {
+                float u = Suave(t);
+                inclinarCabeza = Mathf.Lerp(18f, 0f, Suave(Mathf.Clamp01(t * 3f)));
+                Vector3 p = Vector3.Lerp(hombro, fin, Suave(Mathf.Clamp01(t * 1.25f)));
+                Vector3 dir = Quaternion.Euler(0f, Mathf.Lerp(yaw0, yaw1, u), 0f) * Vector3.forward;
+                // a media vuelta levanta la vista para ver el jardin por las ventanas
+                float cae = Mathf.Lerp(cae0, cae1, u) + 0.2f * Mathf.Sin(u * Mathf.PI);
+                Mirar(p, p + dir * 60f + Vector3.up * (cae * 60f), 0f);
+            });
+        }
 
         // 6. fundido a negro y creditos
         for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 3f) { negro.color = new Color(0, 0, 0, t); yield return null; }

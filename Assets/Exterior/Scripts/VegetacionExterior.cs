@@ -103,6 +103,16 @@ public class VegetacionExterior : MonoBehaviour
     /// <summary>Lo activa el hormiguero: bajo tierra no se dibuja la vegetacion de afuera.</summary>
     public static bool ocultoGlobal;
 
+    /// <summary>
+    /// Jardin cuidado (el final, cuando el salon vuelve a ser el de hace 50 años): si no es null solo se dibujan
+    /// los prototipos de la lista y en esa fraccion (0..1) de sus instancias. Null = todo, como siempre.
+    /// </summary>
+    public static Dictionary<string, float> soloEstos;
+    static int versionFiltro;
+    int versionVista = -1;
+
+    public static void Filtrar(Dictionary<string, float> filtro) { soloEstos = filtro; versionFiltro++; }
+
     public int TotalInstancias { get; private set; }
     public int VisiblesUltimoFrame { get; private set; }
 
@@ -455,10 +465,11 @@ public class VegetacionExterior : MonoBehaviour
         if (ocultoGlobal && cam.cameraType == CameraType.Game) return;
 
         // la lista visible solo se recalcula si la camara se movio o giro
-        if (cam != ultimaCam || (cam.transform.position - ultimaPos).sqrMagnitude > 1f
+        if (cam != ultimaCam || versionVista != versionFiltro || (cam.transform.position - ultimaPos).sqrMagnitude > 1f
             || Quaternion.Angle(cam.transform.rotation, ultimaRot) > 1.5f)
         {
             CalcularVisibles(cam);
+            versionVista = versionFiltro;
             ultimaCam = cam; ultimaPos = cam.transform.position; ultimaRot = cam.transform.rotation;
         }
 
@@ -504,16 +515,22 @@ public class VegetacionExterior : MonoBehaviour
                 if (dist > max) continue;
                 if (!enVista && !p.sombras) continue;
 
+                // jardin cuidado: solo algunos prototipos y solo una parte de sus instancias
+                float parte = 1f;
+                if (soloEstos != null && (!soloEstos.TryGetValue(p.nombre, out parte) || parte <= 0f)) continue;
+                int cuenta = parte >= 1f ? r.cuenta : Mathf.FloorToInt(r.cuenta * parte + Mathf.Repeat(r.inicio * 0.6180339f, 1f));
+                if (cuenta <= 0) continue;
+
                 if (g.impostores != null && dist > p.distanciaMax)
                 {   // lejos: un quad por arbol
                     if (!enVista) continue;
-                    System.Array.Copy(g.impostores, r.inicio, g.bufImp, g.nImp, r.cuenta);
-                    g.nImp += r.cuenta; total += r.cuenta;
+                    System.Array.Copy(g.impostores, r.inicio, g.bufImp, g.nImp, cuenta);
+                    g.nImp += cuenta; total += cuenta;
                 }
                 else if (dist <= p.distanciaLod)
                 {
-                    System.Array.Copy(g.instancias, r.inicio, g.buf0, g.n0, r.cuenta);
-                    g.n0 += r.cuenta; total += r.cuenta;
+                    System.Array.Copy(g.instancias, r.inicio, g.buf0, g.n0, cuenta);
+                    g.n0 += cuenta; total += cuenta;
                 }
                 else
                 {
@@ -521,7 +538,7 @@ public class VegetacionExterior : MonoBehaviour
                     float t = Mathf.InverseLerp(p.distanciaLod, p.distanciaMax, dist);
                     float frac = Mathf.Lerp(1f, p.densidadLejos, Mathf.Clamp01(t * 3f));
                     if (g.impostores == null) frac *= 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.75f, 1f, t));
-                    int k = Mathf.CeilToInt(r.cuenta * frac);
+                    int k = Mathf.CeilToInt(cuenta * frac);
                     if (k <= 0) continue;
                     System.Array.Copy(g.instancias, r.inicio, g.buf1, g.n1, k);
                     g.n1 += k; total += k;
