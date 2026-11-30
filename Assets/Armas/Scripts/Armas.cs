@@ -188,6 +188,7 @@ public class Armas : MonoBehaviour
                 }
             }
         }
+        AnimacionesDeArma(quiero != null);
         if (modelo == null || mano == null) return;
 
         // tajo: al empezar un ataque el arma barre de arriba-atras hacia delante-abajo y vuelve
@@ -203,9 +204,44 @@ public class Armas : MonoBehaviour
 
         // en reposo el arma va casi vertical y un poco hacia delante, agarrada por el mango
         Vector3 eje = (transform.forward * 0.42f + Vector3.up * 0.9f).normalized;
-        eje = Quaternion.AngleAxis(barrido, transform.right) * eje;
-        Quaternion rot = Quaternion.LookRotation(eje, -transform.forward) * Quaternion.Euler(90f, 0f, 0f);
+        Vector3 arriba = -transform.forward;
+        if (animArmada)
+        {
+            // con las animaciones de arma el tajo lo da el brazo: el arma sigue a la mano mientras dura el golpe
+            mezclaMano = Mathf.MoveTowards(mezclaMano, atacando ? 1f : 0f, Time.deltaTime * 9f);
+            eje = Vector3.Slerp(eje, mano.right, mezclaMano);
+            arriba = Vector3.Slerp(arriba, mano.up, mezclaMano);
+        }
+        else eje = Quaternion.AngleAxis(barrido, transform.right) * eje;
+        Quaternion rot = Quaternion.LookRotation(eje, arriba) * Quaternion.Euler(90f, 0f, 0f);
         modelo.transform.SetPositionAndRotation(mano.position - eje * (0.12f * Escala), rot);
+    }
+
+    // ------------------------------------------------------------------ animaciones de ataque con arma
+    // Con un arma en la mano, los tres golpes (golpe_1, golpe_2, golpe_cargado) usan los clips de tajo
+    // (Resources/Armas/Animaciones, recortados a la MISMA duracion que los punetazos: el ritmo no cambia).
+    static readonly string[] Golpes = { "golpe_1", "golpe_2", "golpe_cargado" };
+    AnimatorOverrideController animArmas;
+    Animator animJugador;
+    bool animArmada;
+    float mezclaMano;
+
+    void AnimacionesDeArma(bool armado)
+    {
+        if (armado == animArmada) return;
+        if (animJugador == null) animJugador = GetComponentInChildren<Animator>();
+        if (animJugador == null) return;
+        if (animArmas == null)
+        {
+            var c = animJugador.runtimeAnimatorController;
+            if (c == null) return;
+            animArmas = new AnimatorOverrideController(c);
+            animJugador.runtimeAnimatorController = animArmas;
+        }
+        foreach (var g in Golpes)
+            animArmas[g] = armado ? Resources.Load<AnimationClip>("Armas/Animaciones/arma_" + g) : null;
+        animArmada = armado;
+        mezclaMano = 0f;
     }
 
     float Escala => (Equipada != null ? Equipada.escala : 1f) * 0.85f / Mathf.Max(0.001f, transform.lossyScale.x);

@@ -1,0 +1,26 @@
+# Quita el brillo de espejo de los modelos de Poly Haven del salon (sillas, pupitres, bolsas de basura...).
+# Sus texturas *_arm_1k.jpg llevan R = oclusion, G = rugosidad, B = metal. Las patas de la silla eran cromo
+# pulido y la bolsa plastico brillante: con las luciernagas y la luna destellaban como espejos.
+#   rugosidad: G' = 0.62 + 0.38 * G   (nada baja de 0.62: brillo satinado, nunca espejo)
+#   metal:     B' = 0.35 * B          (metal pintado, no cromado)
+# Uso (una sola vez; guarda el original como *.original.jpg fuera de Assets no hace falta: esta en git):
+#   py -3.12 Assets/Decay/Models/mate.py.txt
+import glob, os
+import numpy as np
+from PIL import Image
+
+aqui = os.path.dirname(os.path.abspath(__file__))
+marca = os.path.join(aqui, "mate.hecho.txt")
+if os.path.exists(marca):
+    raise SystemExit("Ya se aplico (borra mate.hecho.txt si has restaurado las texturas originales)")
+n = 0
+for ruta in sorted(glob.glob(os.path.join(aqui, "*", "textures", "*_arm_*.jpg"))):
+    im = np.asarray(Image.open(ruta).convert("RGB")).astype(np.float32) / 255.0
+    antes = (im[..., 1].mean(), im[..., 2].mean())
+    im[..., 1] = 0.62 + 0.38 * im[..., 1]
+    im[..., 2] = 0.35 * im[..., 2]
+    Image.fromarray((im * 255.0 + 0.5).astype(np.uint8)).save(ruta, quality=95, subsampling=0)
+    print("%-55s rugosidad %.2f -> %.2f   metal %.2f -> %.2f" % (os.path.basename(ruta), antes[0], im[..., 1].mean(), antes[1], im[..., 2].mean()))
+    n += 1
+open(marca, "w").write("texturas arm tratadas: %d\n" % n)
+print("hecho:", n)

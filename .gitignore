@@ -129,3 +129,22 @@ ehthumbs.db
 
 # Transcripciones e imagenes de videos de YouTube: solo en esta PC, nunca en el repositorio
 Docs/Videos/
+
+# Trailer: tomas en bruto, renders y audio intermedio (pesados): solo en esta PC
+Docs/Trailer/tomas/
+Docs/Trailer/salida/
+Docs/Trailer/revision/
+Docs/Trailer/musica/descarga/
+Docs/Trailer/musica/*.wav
+Docs/Trailer/montaje/assets/tomas/
+Docs/Trailer/montaje/renders/
+Docs/Trailer/montaje/node_modules/
+Docs/Trailer/montaje/.hyperframes/
+
+# Video de gameplay: intermedios del montaje (pesados): solo en esta PC
+Docs/Trailer/gameplay/tmp/
+Docs/Trailer/gameplay/tmp_borrador/
+Docs/Trailer/gameplay/*.log
+Docs/Trailer/gameplay/.marca
+Docs/Trailer/gameplay/guion_prueba.json
+Docs/Trailer/gameplay/tiempos_borrador.txt

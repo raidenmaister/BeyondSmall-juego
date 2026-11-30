@@ -708,6 +708,8 @@ public static class ExteriorBuilder
             if (d != null && d.GetComponent<Collider>() == null) d.AddComponent<BoxCollider>();
         }
 
+        ArreglosPiso.CrearUmbral();     // umbral de madera en la puerta: tapa el escalon entre el piso y la tierra
+
         var dn = Object.FindAnyObjectByType<DayNightCycle>();
         if (dn != null)
         {

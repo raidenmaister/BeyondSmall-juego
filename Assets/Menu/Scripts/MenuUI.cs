@@ -363,6 +363,7 @@ public class MenuUI : MonoBehaviour
                 p.filas.Add(Opcion("Limite de FPS", () => new[] { "Sin limite", "30", "60", "120", "144" }, () => System.Array.IndexOf(new[] { 0, 30, 60, 120, 144 }, Ajustes.LimiteFps) is int x && x >= 0 ? x : 0, k => Ajustes.LimiteFps = new[] { 0, 30, 60, 120, 144 }[k]));
                 p.filas.Add(Deslizador("Brillo", () => Ajustes.Brillo, v => Ajustes.Brillo = v, -1, 1, 0.05f, v => (v >= 0 ? "+" : "") + Mathf.RoundToInt(v * 100)));
                 p.filas.Add(Opcion("Mostrar FPS", () => SiNo, () => Ajustes.MostrarFps ? 0 : 1, k => Ajustes.MostrarFps = k == 0));
+                p.filas.Add(Opcion("Modo trailer (F1 oculta el HUD)", () => SiNo, () => Ajustes.Trailer ? 0 : 1, k => Ajustes.Trailer = k == 0));
                 break;
             case 2:
                 foreach (Controles.Accion a in System.Enum.GetValues(typeof(Controles.Accion)))

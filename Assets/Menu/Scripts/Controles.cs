@@ -36,6 +36,12 @@ public static class Controles
     /// <summary>Menu abierto, pausa o intro: el juego ignora las teclas de accion.</summary>
     public static bool Bloqueado;
 
+    /// <summary>
+    /// Entrada simulada (accion, modo: 0 pulsada, 1 bajada, 2 soltada). Solo la pone el piloto automatico que graba
+    /// el trailer (Assets/Trailer/Grabacion); en el juego normal es null y no cambia nada.
+    /// </summary>
+    public static System.Func<Accion, int, bool> Simulada;
+
     static Dictionary<Accion, KeyCode> teclas;
 
     // el editor no recarga el dominio al dar Play: si se detuvo con un menu, la intro, la muerte o el mapa
@@ -44,6 +50,7 @@ public static class Controles
     static void Reiniciar()
     {
         Bloqueado = false;
+        Simulada = null;
         teclas = null;
         Time.timeScale = 1f;
         AudioListener.pause = false;
@@ -59,17 +66,17 @@ public static class Controles
 
     public static KeyCode Tecla(Accion a) { Cargar(); return teclas[a]; }
 
-    public static bool Pulsada(Accion a) { return !Bloqueado && Input.GetKey(Tecla(a)); }
-    public static bool Bajada(Accion a) { return !Bloqueado && Input.GetKeyDown(Tecla(a)); }
-    public static bool Soltada(Accion a) { return !Bloqueado && Input.GetKeyUp(Tecla(a)); }
+    public static bool Pulsada(Accion a) { return !Bloqueado && (Input.GetKey(Tecla(a)) || (Simulada != null && Simulada(a, 0))); }
+    public static bool Bajada(Accion a) { return !Bloqueado && (Input.GetKeyDown(Tecla(a)) || (Simulada != null && Simulada(a, 1))); }
+    public static bool Soltada(Accion a) { return !Bloqueado && (Input.GetKeyUp(Tecla(a)) || (Simulada != null && Simulada(a, 2))); }
 
     /// <summary>Eje de movimiento (-1..1); las flechas siempre funcionan como alternativa.</summary>
     public static float Eje(Accion negativa, Accion positiva, KeyCode altNeg, KeyCode altPos)
     {
         if (Bloqueado) return 0f;
         float v = 0f;
-        if (Input.GetKey(Tecla(positiva)) || Input.GetKey(altPos)) v += 1f;
-        if (Input.GetKey(Tecla(negativa)) || Input.GetKey(altNeg)) v -= 1f;
+        if (Input.GetKey(Tecla(positiva)) || Input.GetKey(altPos) || (Simulada != null && Simulada(positiva, 0))) v += 1f;
+        if (Input.GetKey(Tecla(negativa)) || Input.GetKey(altNeg) || (Simulada != null && Simulada(negativa, 0))) v -= 1f;
         return v;
     }
 

@@ -29,6 +29,8 @@ public static class Ajustes
     public static float Temblor = 1f;
     /// <summary>Muestra flechas y pistas del objetivo actual en la brujula y el HUD.</summary>
     public static bool Pistas = true;
+    /// <summary>Modo trailer: graficos al maximo (post-proceso de cine, rayos de sol, SSAO alta...). Ver ModoTrailer.</summary>
+    public static bool Trailer;
 
     /// <summary>Lo activa el menu al pulsar Jugar: la escena del juego empieza con la intro de "despertar".</summary>
     public static bool IntroPendiente = true;
@@ -95,6 +97,7 @@ public static class Ajustes
         AutoguardadoMin = PlayerPrefs.GetInt("aj_autoguardado", 10);
         Temblor = PlayerPrefs.GetFloat("aj_temblor", 1f);
         Pistas = PlayerPrefs.GetInt("aj_pistas", 1) == 1;
+        Trailer = PlayerPrefs.GetInt("aj_trailer", 0) == 1;
     }
 
     public static void Guardar()
@@ -116,6 +119,7 @@ public static class Ajustes
         PlayerPrefs.SetInt("aj_autoguardado", AutoguardadoMin);
         PlayerPrefs.SetFloat("aj_temblor", Temblor);
         PlayerPrefs.SetInt("aj_pistas", Pistas ? 1 : 0);
+        PlayerPrefs.SetInt("aj_trailer", Trailer ? 1 : 0);
         PlayerPrefs.Save();
     }
 
@@ -124,7 +128,7 @@ public static class Ajustes
         VolGeneral = 0.9f; VolMusica = 0.7f; VolEfectos = 0.9f; VolAmbiente = 0.8f;
         Sensibilidad = 1f; InvertirY = false; Brillo = 0f;
         VSync = true; LimiteFps = 0; MostrarFps = false; Subtitulos = true; AutoguardadoMin = 10;
-        Temblor = 1f; Pistas = true;
+        Temblor = 1f; Pistas = true; Trailer = false;
         Aplicar(); Guardar();
     }
 
@@ -163,6 +167,7 @@ public static class Ajustes
             Screen.SetResolution(r.width, r.height, PantallaCompleta ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed);
 #endif
         AplicarEscena();
+        ModoTrailer.Aplicar(Trailer);
         Cambiado?.Invoke();
     }
 

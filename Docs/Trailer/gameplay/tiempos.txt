@@ -1,0 +1,46 @@
+   0.00    5.60  @logos                     PARADOX PIXEL y Made with Unity sobre negro
+   4.40   11.60  p1_estrellas               ACTO 0: cielo estrellado, la camara baja a las flores
+  14.40    8.80  p2_amanecer                amanece junto al salon
+  22.00    5.30  n1_pasa                    ACTO 1: pasas de largo y todos giran a mirarte
+  27.05    2.50  n2_se_miran                se miran entre si
+  29.30    2.50  n3_arrancan                y salen a por ti
+  31.55    3.60  n4_persecucion             persecucion desde la manada
+  34.90    3.40  n5_persecucion_alta        desde arriba
+  38.05    6.20  j3_jardin                  escapas por la puerta al jardin
+  43.15    6.80  p7_mariposas               pausa: una mariposa
+  48.85    9.30  j1_recoger                 ACTO 2: recoger
+  57.65    7.30  j14_sigilo                 agachado por detras de la rata
+  64.45    6.00  i1_crafteo_lanza           lapiz + navaja = lanza
+  69.95    5.70  i2_crafteo_mazo            borrador + chincheta = mazo
+  75.15    8.60  w1_orbita                  cambia de arma mientras pelea
+  83.25    8.60  j5_avispas                 avispas
+  91.35    4.70  j2_bloqueo                 escudo
+  95.55    5.30  j8_mapa                    el mapa del cuaderno
+  99.75    7.70  p3_hormigas                pausa: fila de hormigas
+ 106.35    3.90  e1_aula                    ACTO 3: las zonas
+ 109.35    6.60  e5_feria                   Hamsterlandia
+ 115.45    4.70  c1_bolita                  Bolita te persigue
+ 119.05    8.40  p4_atardecer               pausa: atardece
+ 126.35    6.20  e2_arbol                   la colmena
+ 132.05    7.60  j10_colmena                paseo por la sala de las larvas
+ 139.15    3.80  c2_reina_abeja             Reina Abeja
+ 141.65    9.70  j13_cocinar                pausa: cocinar en la fogata
+ 150.35    6.00  g1_fogata                  los invitados alrededor del fuego
+ 155.15    6.80  p5_luciernagas             pausa: luciernagas
+ 161.15    8.80  j17_noche                  de noche: antorcha y lanza contra las aranas
+ 168.75    6.20  e3_hormiguero              el hormiguero
+ 174.45    7.80  j4_antorcha                antorcha en los tuneles
+ 181.75   13.40  c3_reina_hormiga_larga     Reina Hormiga
+ 194.05    5.40  e4_cloaca                  la cloaca
+ 198.95   10.20  c4_rey_rata_larga          Rey Rata
+ 208.15    4.10  h1_pov_bicho               ACTO 4: hecatombe
+ 212.00    4.00  h2_pov_nino                se le vienen encima
+ 215.75    4.10  s17_borrador               borrador gigante
+ 219.60   11.70  j9_oleada                  oleada desde arriba
+ 231.05    7.60  h3_rodeado                 rodeado
+ 238.40   27.70  j6_batalla                 batalla larga con 4 armas
+ 264.80   13.00  f0_pilas                   ACTO 5: las cuatro baterias
+ 276.90   17.90  f1_final                   la cabina con energia y el nino crece
+ 294.30    7.30  f1_final                   grande: el salon por encima del hombro
+ 300.00   10.00  @final                     logo del juego
+TOTAL 310.00 s = 5:10.00

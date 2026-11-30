@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 1920px; height: 1080px; font-family: "Archivo Black", sans-serif; color: #fff; }
+      .tarjeta { position: absolute; width: 0; height: 0; }
+      .caja { position: absolute; left: 0; top: 0; width: 0; height: 0; display: flex; align-items: center; justify-content: center; }
+      .txt { position: relative; white-space: nowrap; line-height: 1; letter-spacing: -0.01em; text-shadow: 0 0.045em 0 rgba(0,0,0,0.55), 0 0 0.35em rgba(0,0,0,0.45); }
+      .num { color: #4dff7a; }
+      .banda { position: absolute; left: -1300px; width: 2600px; background: rgba(21,18,30,0.80); }
+      .regla { position: absolute; top: -96px; left: -400px; width: 800px; display: flex; align-items: center; }
+      .regla b { flex: 1; height: 6px; background: #4dff7a; }
+      .regla i { width: 6px; height: 34px; background: #4dff7a; }
+      #final { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      #ffondo { position: absolute; inset: 0; background: #15121e; }
+      #fglow { position: absolute; left: 260px; top: -160px; width: 1400px; height: 1400px; border-radius: 50%; background: radial-gradient(closest-side, rgba(77,255,122,0.26), rgba(77,255,122,0.07) 55%, rgba(77,255,122,0) 100%); }
+      .mota { position: absolute; border-radius: 50%; background: #4dff7a; }
+      #ftitulo { position: absolute; left: 0; right: 0; top: 150px; text-align: center; }
+      #fbeyond { font-size: 300px; line-height: 0.9; letter-spacing: -0.02em; text-shadow: 0 14px 0 rgba(0,0,0,0.5); }
+      #fsmall { margin-top: 26px; font-size: 62px; color: #4dff7a; letter-spacing: 0.9em; padding-left: 0.9em; }
+      #fcta { position: absolute; left: 0; right: 0; top: 600px; text-align: center; font-size: 78px; letter-spacing: 0.03em; }
+      #flogo { position: absolute; left: 820px; top: 730px; width: 280px; height: 280px; object-fit: contain; }
+      .receta { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      .rcaja { position: absolute; left: 0; top: 70px; width: 1920px; height: 210px; display: flex; align-items: center; justify-content: center; gap: 34px; }
+      .rbanda { position: absolute; left: 430px; top: 0; width: 1060px; height: 210px; background: rgba(21,18,30,0.80); transform: skewX(-10deg); }
+      .rico { position: relative; width: 170px; height: 150px; object-fit: contain; filter: drop-shadow(0 6px 0 rgba(0,0,0,0.45)); }
+      .rres { width: 230px; height: 180px; }
+      .rsig { position: relative; font-size: 110px; line-height: 1; color: #4dff7a; text-shadow: 0 6px 0 rgba(0,0,0,0.5); }
+      .cota { position: absolute; width: 0; }
+      .cotai { position: absolute; left: -20px; top: 0; width: 40px; height: 100%; display: flex; flex-direction: column; align-items: center; transform-origin: 50% 100%; }
+      .cotai b { flex: 1; width: 6px; background: #4dff7a; }
+      .cotai i { width: 40px; height: 6px; background: #4dff7a; }
+      #intro { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      #inegro { position: absolute; inset: 0; background: #000; }
+      #ilogo1 { position: absolute; left: 710px; top: 290px; width: 500px; height: 500px; object-fit: contain; }
+      #ilogo2 { position: absolute; left: 480px; top: 300px; width: 960px; height: 480px; object-fit: contain; }
+      #fflash { position: absolute; inset: 0; background: #eafff0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="90.4" data-width="1920" data-height="1080" data-fps="60">
+      <div id="t1" class="clip tarjeta" data-start="16.2" data-duration="1.9" data-track-index="1" data-track-kind="graphics" style="left:960px; top:190px;">
+        <div class="caja" id="t1c">
+          <div class="banda" id="t1b" style="height:192px; top:-96px;"></div>
+          
+          <div class="txt" id="t1x" style="font-size:120px;">MIDES <span class="num">2</span> CENTÍMETROS.</div>
+        </div>
+      </div>
+      <div id="t2" class="clip tarjeta" data-start="20.51" data-duration="1.95" data-track-index="2" data-track-kind="graphics" style="left:1010px; top:300px;">
+        <div class="caja" id="t2c">
+          <div class="banda" id="t2b" style="height:304px; top:-152px;"></div>
+          
+          <div class="txt" id="t2x" style="font-size:190px;"><span class="num">4</span> PILAS.</div>
+        </div>
+      </div>
+      <div id="t3" class="clip tarjeta" data-start="22.8" data-duration="2.0" data-track-index="3" data-track-kind="graphics" style="left:960px; top:965px;">
+        <div class="caja" id="t3c">
+          <div class="banda" id="t3b" style="height:166px; top:-83px;"></div>
+          
+          <div class="txt" id="t3x" style="font-size:104px;">CRAFTEA TUS ARMAS.</div>
+        </div>
+      </div>
+      <div id="t4" class="clip tarjeta" data-start="37.52" data-duration="2.3" data-track-index="4" data-track-kind="graphics" style="left:960px; top:850px;">
+        <div class="caja" id="t4c">
+          <div class="banda" id="t4b" style="height:272px; top:-136px;"></div>
+          
+          <div class="txt" id="t4x" style="font-size:170px;"><span class="num">4</span> ESCENARIOS.</div>
+        </div>
+      </div>
+      <div id="t5" class="clip tarjeta" data-start="50.24" data-duration="1.9" data-track-index="5" data-track-kind="graphics" style="left:960px; top:190px;">
+        <div class="caja" id="t5c">
+          <div class="banda" id="t5b" style="height:304px; top:-152px;"></div>
+          
+          <div class="txt" id="t5x" style="font-size:190px;"><span class="num">4</span> COLOSOS.</div>
+        </div>
+      </div>
+      <div id="t6" class="clip tarjeta" data-start="83.95" data-duration="2.1" data-track-index="6" data-track-kind="graphics" style="left:960px; top:160px;">
+        <div class="caja" id="t6c">
+          <div class="banda" id="t6b" style="height:153px; top:-77px;"></div>
+          
+          <div class="txt" id="t6x" style="font-size:96px;">TAMBIÉN PUEDES COCINAR.</div>
+        </div>
+      </div>
+      <div id="intro" class="clip" data-start="0" data-duration="5.90" data-track-index="20" data-track-kind="graphics">
+        <div id="inegro"></div>
+        <img id="ilogo1" src="assets/logo.png" alt="PARADOX PIXEL" />
+        <img id="ilogo2" src="assets/unity_logo.png" alt="Made with Unity" />
+      </div>
+      <div id="final" class="clip" data-start="86.18" data-duration="4.22" data-track-index="9" data-track-kind="graphics">
+        <div id="ffondo"></div>
+        <div id="fglow"></div>
+        <i class="mota" id="m0" style="left:703px; top:1030px; width:5px; height:5px;"></i><i class="mota" id="m1" style="left:1721px; top:608px; width:4px; height:4px;"></i><i class="mota" id="m2" style="left:1079px; top:279px; width:4px; height:4px;"></i><i class="mota" id="m3" style="left:183px; top:306px; width:4px; height:4px;"></i><i class="mota" id="m4" style="left:1733px; top:639px; width:4px; height:4px;"></i><i class="mota" id="m5" style="left:1233px; top:1030px; width:4px; height:4px;"></i><i class="mota" id="m6" style="left:141px; top:286px; width:4px; height:4px;"></i><i class="mota" id="m7" style="left:898px; top:207px; width:10px; height:10px;"></i><i class="mota" id="m8" style="left:1187px; top:895px; width:5px; height:5px;"></i><i class="mota" id="m9" style="left:1348px; top:252px; width:6px; height:6px;"></i><i class="mota" id="m10" style="left:168px; top:637px; width:4px; height:4px;"></i><i class="mota" id="m11" style="left:1433px; top:604px; width:8px; height:8px;"></i><i class="mota" id="m12" style="left:1239px; top:1005px; width:8px; height:8px;"></i><i class="mota" id="m13" style="left:1666px; top:244px; width:5px; height:5px;"></i><i class="mota" id="m14" style="left:1115px; top:566px; width:6px; height:6px;"></i><i class="mota" id="m15" style="left:1287px; top:134px; width:4px; height:4px;"></i><i class="mota" id="m16" style="left:1590px; top:410px; width:5px; height:5px;"></i><i class="mota" id="m17" style="left:1408px; top:139px; width:10px; height:10px;"></i><i class="mota" id="m18" style="left:1463px; top:418px; width:10px; height:10px;"></i><i class="mota" id="m19" style="left:180px; top:920px; width:4px; height:4px;"></i><i class="mota" id="m20" style="left:1400px; top:126px; width:4px; height:4px;"></i><i class="mota" id="m21" style="left:1223px; top:757px; width:8px; height:8px;"></i><i class="mota" id="m22" style="left:750px; top:83px; width:8px; height:8px;"></i><i class="mota" id="m23" style="left:279px; top:565px; width:4px; height:4px;"></i><i class="mota" id="m24" style="left:1552px; top:313px; width:8px; height:8px;"></i><i class="mota" id="m25" style="left:380px; top:519px; width:8px; height:8px;"></i>
+        <div id="ftitulo"><div id="fbeyond">BEYOND</div><div id="fsmall">small</div></div>
+        <div id="fcta">YA DISPONIBLE</div>
+        <img id="flogo" src="assets/logo.png" alt="PARADOX PIXEL" />
+        <div id="fflash"></div>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      gsap.set("#t1b", {skewX: -10, transformOrigin: "0% 50%"});
+      tl.fromTo("#t1b", {scaleX: 0}, {scaleX: 1, duration: 0.14, ease: "power4.out"}, 16.2);
+      tl.fromTo("#t1x", {opacity: 0, scale: 1.9}, {opacity: 1, scale: 1, duration: 0.16, ease: "power4.out"}, 16.24);
+      tl.to("#t1x", {scale: 1.04, duration: 1.50, ease: "none"}, 16.40);
+      tl.to("#t1c", {opacity: 0, duration: 0.1, ease: "none"}, 17.99);
+      gsap.set("#t2b", {skewX: -10, transformOrigin: "0% 50%"});
+      tl.fromTo("#t2b", {scaleX: 0}, {scaleX: 1, duration: 0.14, ease: "power4.out"}, 20.51);
+      tl.fromTo("#t2x", {opacity: 0, scale: 1.9}, {opacity: 1, scale: 1, duration: 0.16, ease: "power4.out"}, 20.55);
+      tl.to("#t2x", {scale: 1.04, duration: 1.55, ease: "none"}, 20.71);
+      tl.to("#t2c", {opacity: 0, duration: 0.1, ease: "none"}, 22.35);
+      gsap.set("#t3b", {skewX: -10, transformOrigin: "0% 50%"});
+      tl.fromTo("#t3b", {scaleX: 0}, {scaleX: 1, duration: 0.14, ease: "power4.out"}, 22.8);
+      tl.fromTo("#t3x", {opacity: 0, scale: 1.9}, {opacity: 1, scale: 1, duration: 0.16, ease: "power4.out"}, 22.84);
+      tl.to("#t3x", {scale: 1.04, duration: 1.60, ease: "none"}, 23.00);
+      tl.to("#t3c", {opacity: 0, duration: 0.1, ease: "none"}, 24.69);
+      gsap.set("#t4b", {skewX: -10, transformOrigin: "0% 50%"});
+      tl.fromTo("#t4b", {scaleX: 0}, {scaleX: 1, duration: 0.14, ease: "power4.out"}, 37.52);
+      tl.fromTo("#t4x", {opacity: 0, scale: 1.9}, {opacity: 1, scale: 1, duration: 0.16, ease: "power4.out"}, 37.56);
+      tl.to("#t4x", {scale: 1.04, duration: 1.90, ease: "none"}, 37.72);
+      tl.to("#t4c", {opacity: 0, duration: 0.1, ease: "none"}, 39.71);
+      gsap.set("#t5b", {skewX: -10, transformOrigin: "0% 50%"});
+      tl.fromTo("#t5b", {scaleX: 0}, {scaleX: 1, duration: 0.14, ease: "power4.out"}, 50.24);
+      tl.fromTo("#t5x", {opacity: 0, scale: 1.9}, {opacity: 1, scale: 1, duration: 0.16, ease: "power4.out"}, 50.28);
+      tl.to("#t5x", {scale: 1.04, duration: 1.50, ease: "none"}, 50.44);
+      tl.to("#t5c", {opacity: 0, duration: 0.1, ease: "none"}, 52.03);
+      gsap.set("#t6b", {skewX: -10, transformOrigin: "0% 50%"});
+      tl.fromTo("#t6b", {scaleX: 0}, {scaleX: 1, duration: 0.22, ease: "power2.out"}, 83.95);
+      tl.fromTo("#t6x", {opacity: 0}, {opacity: 1, duration: 0.12, ease: "none"}, 84.07);
+      tl.to("#t6c", {opacity: 0, duration: 0.1, ease: "none"}, 85.94);
+      tl.fromTo("#ilogo1", {opacity: 0}, {opacity: 1, duration: 0.5, ease: "power1.inOut"}, 0.15);
+      tl.to("#ilogo1", {opacity: 0, duration: 0.45, ease: "power1.inOut"}, 1.75);
+      tl.fromTo("#ilogo2", {opacity: 0}, {opacity: 1, duration: 0.5, ease: "power1.inOut"}, 2.30);
+      tl.to("#ilogo2", {opacity: 0, duration: 0.45, ease: "power1.inOut"}, 4.00);
+      tl.fromTo("#inegro", {opacity: 1}, {opacity: 0, duration: 1.28, ease: "power1.inOut"}, 4.60);
+      tl.fromTo("#m0", {y: 0, x: 0, opacity: 0}, {y: -90, x: -34, opacity: 0.25, duration: 4.12, ease: "none"}, 86.23);
+      tl.fromTo("#m1", {y: 0, x: 0, opacity: 0}, {y: -86, x: 34, opacity: 0.25, duration: 4.12, ease: "none"}, 86.23);
+      tl.fromTo("#m2", {y: 0, x: 0, opacity: 0}, {y: -51, x: 15, opacity: 0.4, duration: 4.12, ease: "none"}, 86.23);
+      tl.fromTo("#m3", {y: 0, x: 0, opacity: 0}, {y: -110, x: 14, opacity: 0.25, duration: 4.12, ease: "none"}, 86.23);
+      tl.fromTo("#m4", {y: 0, x: 0, opacity: 0}, {y: -68, x: 40, opacity: 0.6, duration: 4.12, ease: "none"}, 86.23);
+      tl.fromTo("#m5", {y: 0, x: 0, opacity: 0}, {y: -113, x: 34, opacity: 0.4, duration: 4.12, ease: "none"}, 86.23);
+      tl.fromTo("#m6", {y: 0, x: 0, opacity: 0}, {y: -111, x: -23, opacity: 0.4, duration: 4.12, ease: "none"}, 86.23);
+      tl.fromTo("#m7", {y: 0, x: 0, opacity: 0}, {y: -55, x: 33, opacity: 0.4, duration: 4.12, ease: "none"}, 86.23);
+      tl.fromTo("#m8", {y: 0, x: 0, opacity: 0}, {y: -53, x: 34, opacity: 0.6, duration: 4.12, ease: "none"}, 86.23);
+      tl.fromTo("#m9", {y: 0, x: 0, opacity: 0}, {y: -52, x: 30, opacity: 0.6, duration: 4.12, ease: "none"}, 86.23);
+      tl.fromTo("#m10", {y: 0, x: 0, opacity: 0}, {y: -119, x: -14, opacity: 0.4, duration: 4.12, ease: "none"}, 86.23);
+      tl.fromTo("#m11", {y: 0, x: 0, opacity: 0}, {y: -139, x: 0, opacity: 0.4, duration: 4.12, ease: "none"}, 86.23);
+      tl.fromTo("#m12", {y: 0, x: 0, opacity: 0}, {y: -86, x: -2, opacity: 0.25, duration: 4.12, ease: "none"}, 86.23);
+      tl.fromTo("#m13", {y: 0, x: 0, opacity: 0}, {y: -50, x: 33, opacity: 0.4, duration: 4.12, ease: "none"}, 86.23);
+      tl.fromTo("#m14", {y: 0, x: 0, opacity: 0}, {y: -133, x: 17, opacity: 0.4, duration: 4.12, ease: "none"}, 86.23);
+      tl.fromTo("#m15", {y: 0, x: 0, opacity: 0}, {y: -105, x: 13, opacity: 0.25, duration: 4.12, ease: "none"}, 86.23);
+      tl.fromTo("#m16", {y: 0, x: 0, opacity: 0}, {y: -102, x: 13, opacity: 0.25, duration: 4.12, ease: "none"}, 86.23);
+      tl.fromTo("#m17", {y: 0, x: 0, opacity: 0}, {y: -113, x: 0, opacity: 0.4, duration: 4.12, ease: "none"}, 86.23);
+      tl.fromTo("#m18", {y: 0, x: 0, opacity: 0}, {y: -103, x: 34, opacity: 0.4, duration: 4.12, ease: "none"}, 86.23);
+      tl.fromTo("#m19", {y: 0, x: 0, opacity: 0}, {y: -74, x: 20, opacity: 0.6, duration: 4.12, ease: "none"}, 86.23);
+      tl.fromTo("#m20", {y: 0, x: 0, opacity: 0}, {y: -133, x: -1, opacity: 0.6, duration: 4.12, ease: "none"}, 86.23);
+      tl.fromTo("#m21", {y: 0, x: 0, opacity: 0}, {y: -76, x: 9, opacity: 0.6, duration: 4.12, ease: "none"}, 86.23);
+      tl.fromTo("#m22", {y: 0, x: 0, opacity: 0}, {y: -85, x: -19, opacity: 0.6, duration: 4.12, ease: "none"}, 86.23);
+      tl.fromTo("#m23", {y: 0, x: 0, opacity: 0}, {y: -67, x: -4, opacity: 0.25, duration: 4.12, ease: "none"}, 86.23);
+      tl.fromTo("#m24", {y: 0, x: 0, opacity: 0}, {y: -90, x: 23, opacity: 0.25, duration: 4.12, ease: "none"}, 86.23);
+      tl.fromTo("#m25", {y: 0, x: 0, opacity: 0}, {y: -110, x: -5, opacity: 0.25, duration: 4.12, ease: "none"}, 86.23);
+      tl.fromTo("#fbeyond", {scale: 2.4, opacity: 0}, {scale: 1, opacity: 1, duration: 0.14, ease: "power4.out"}, 86.18);
+      tl.fromTo("#fflash", {opacity: 0.85}, {opacity: 0, duration: 0.5, ease: "power2.out"}, 86.18);
+      tl.fromTo("#fglow", {scale: 0.6, opacity: 0}, {scale: 1.15, opacity: 1, duration: 4.12, ease: "power2.out"}, 86.18);
+      tl.to("#fbeyond", {scale: 1.035, duration: 3.92, ease: "none"}, 86.38);
+      tl.fromTo("#fsmall", {opacity: 0, y: -14}, {opacity: 1, y: 0, duration: 0.18, ease: "power3.out"}, 86.80);
+      tl.fromTo("#fcta", {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.3, ease: "power3.out"}, 87.53);
+      tl.fromTo("#flogo", {opacity: 0, scale: 0.9}, {opacity: 1, scale: 1, duration: 0.35, ease: "power3.out"}, 87.93);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
