@@ -56,6 +56,9 @@ public class PanelAdmin : MonoBehaviour
     // ================================================================== abrir / cerrar
     void Update()
     {
+        // al morir o empezar el final el panel se cierra solo y deja los controles y el cursor a esas pantallas
+        // (antes, cerrarlo despues desbloqueaba los controles y escondia el cursor en la pantalla de muerte)
+        if (Abierto && (GestorPartida.Muerto || FinalJuego.Activo)) { Cerrar(false); return; }
         if (!Input.GetKeyDown(KeyCode.F1)) return;
         if (Abierto) Cerrar();
         else if (PuedeAbrir()) Abrir();
@@ -83,11 +86,14 @@ public class PanelAdmin : MonoBehaviour
         estado = Donde();
     }
 
-    void Cerrar()
+    void Cerrar(bool devolverControles = true)
     {
         Abierto = false;
-        Controles.Bloqueado = bloqueadoAntes;
-        Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
+        if (devolverControles)
+        {
+            Controles.Bloqueado = bloqueadoAntes;
+            Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
+        }
         if (camaraInput != null) foreach (var mb in camaraInput) if (mb != null) mb.enabled = true;
         camaraInput = null;
     }

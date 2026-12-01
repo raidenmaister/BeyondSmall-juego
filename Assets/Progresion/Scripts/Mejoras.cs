@@ -72,6 +72,9 @@ public class Mejoras : MonoBehaviour
 
     void Start()
     {
+        // escena nueva: lo que se tenia en la anterior no cuenta hasta leer el inventario de esta
+        // (antes TienePeto sobrevivia a la recarga y el peto se volvia a multiplicar: x1.5 en cada carga)
+        TieneGuantes = TieneBotas = TienePlaneador = TienePeto = false;
         vida = GetComponent<PlayerHealth>();
         // iconos de las mejoras (Resources/Mejoras) en la base de iconos del inventario
         var inv = ControladorInventario.Instance != null ? ControladorInventario.Instance : FindAnyObjectByType<ControladorInventario>(FindObjectsInactive.Include);
@@ -142,12 +145,25 @@ public class Mejoras : MonoBehaviour
         if (vida == null) return;
         // se decide la primera vez que hace falta (despues de cargar la partida): una vida maxima
         // por encima de la normal quiere decir que el peto ya estaba aplicado al guardar
-        if (!vidaIniciada) { petoAplicado = vida.MaxHealth > 250f; vidaIniciada = true; }
+        // (las partidas nuevas guardan la vida base, 200; las viejas guardaban 300 con el peto puesto)
+        if (!vidaIniciada) { petoAplicado = vida.MaxHealth - ExtraPocion() > 250f; vidaIniciada = true; }
         if (petoAplicado == TienePeto) return;
-        float base_ = vida.MaxHealth / (petoAplicado ? 1.5f : 1f);
-        float max = base_ * (TienePeto ? 1.5f : 1f);
+        // el peto multiplica la vida base; la pocion de vida suma aparte (+80) y no se multiplica
+        float extra = ExtraPocion();
+        float base_ = VidaSinBonos();
+        float max = base_ * (TienePeto ? 1.5f : 1f) + extra;
         float actual = TienePeto ? vida.CurrentHealth + (max - vida.MaxHealth) : Mathf.Min(vida.CurrentHealth, max);
         vida.SetHealth(actual, max);
         petoAplicado = TienePeto;
+    }
+
+    float ExtraPocion() { var p = GetComponent<Pociones>(); return p != null ? p.ExtraPuesto : 0f; }
+
+    /// <summary>Vida maxima sin peto ni pocion: es la que se guarda en la partida.</summary>
+    public float VidaSinBonos()
+    {
+        if (vida == null) vida = GetComponent<PlayerHealth>();
+        if (vida == null) return 0f;
+        return Mathf.Max(1f, (vida.MaxHealth - ExtraPocion()) / (petoAplicado ? 1.5f : 1f));
     }
 }

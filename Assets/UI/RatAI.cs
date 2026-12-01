@@ -595,10 +595,14 @@ public class RatAI : MonoBehaviour
         attackTimer -= deltaTime;
         if (attackTimer <= 0f)
         {
-            ExecuteAttackHit();
+            // solo si el jugador esta a su altura: subido a un mueble encima de ella ya no le alcanza
+            if (Mathf.Abs(player.position.y - transform.position.y) < AlturaAtaque) ExecuteAttackHit();
             attackTimer = attackInterval;
         }
     }
+
+    const float AlturaAtaque = 1.6f;
+    float ultimoGolpe = -99f;
 
     private void ExecuteAttackHit()
     {
@@ -610,6 +614,7 @@ public class RatAI : MonoBehaviour
 
         // Aplicar daño al jugador
         FindPlayerHealthIfNeeded();
+        ultimoGolpe = Time.time;
         if (playerHealth != null)
         {
             ModeloVivo.AtacarEn(this);
@@ -645,8 +650,9 @@ public class RatAI : MonoBehaviour
         currentState = newState;
         if (newState == RatState.Attack)
         {
-            // Ejecutar el primer golpe inmediatamente al alcanzar al jugador
-            attackTimer = 0f;
+            // primer golpe al alcanzar al jugador, pero respetando el intervalo desde el ultimo
+            // (antes, alejarse un poco y volver reiniciaba el contador: golpe instantaneo)
+            attackTimer = Mathf.Max(0f, attackInterval - (Time.time - ultimoGolpe));
         }
 
         if (animator != null)

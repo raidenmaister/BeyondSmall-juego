@@ -292,8 +292,8 @@ public class AbejaColmena : MonoBehaviour
         mirar = dirPicada;
         if ((pj - transform.position).sqrMagnitude < 1.7f * 1.7f)
         {
-            if (vidaJugador != null) vidaJugador.TakeDamage(danio);
-            StatusEffects.Poison(1.5f, 3f);
+            // el aguijon solo envenena si el picotazo entro (no a traves del escudo)
+            if (vidaJugador != null && vidaJugador.TakeDamage(danio)) StatusEffects.Poison(1.5f, 3f);
             fase = Fase.Retirada; timer = Random.Range(0.8f, 1.4f); cd = Random.Range(1.2f, 2.4f);
             vel = -dirPicada * 7f + Vector3.up * 3f;
         }

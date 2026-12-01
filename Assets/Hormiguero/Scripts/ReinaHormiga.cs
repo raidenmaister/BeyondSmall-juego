@@ -30,6 +30,8 @@ public class ReinaHormiga : MonoBehaviour
     public float danioEmbestida = 32f;
     public Color colorAcido = new Color(0.75f, 0.95f, 0.2f);
     public HormigaNido plantillaSoldado;
+    const int MaxSoldados = 10;
+    readonly System.Collections.Generic.List<HormigaNido> convocados = new System.Collections.Generic.List<HormigaNido>();
     public Transform[] puntosLlamado;
 
     [Header("Sonido")]
@@ -97,6 +99,22 @@ public class ReinaHormiga : MonoBehaviour
         }
         if (estado == Estado.Accion) return;
 
+        // correa (como el Rey Rata): si el jugador sale de su camara (o pasa por la cloaca, que va por encima)
+        // vuelve a su hongo y no ataca ni llama soldados. Antes seguia invocando sin fin y mordia a traves del techo.
+        Vector3 offJ = jugador.position - hogar; float dyJ = jugador.position.y - hogar.y; offJ.y = 0f;
+        if (offJ.magnitude > radioCorrea + 25f || Mathf.Abs(dyJ) > 20f || !Partida.Agresivos)
+        {
+            Vector3 aCasa = hogar - transform.position; aCasa.y = 0f;
+            if (aCasa.magnitude > 1f)
+            {
+                Girar(aCasa, dt, 2.2f);
+                transform.position += aCasa.normalized * Mathf.Min(velocidad * dt, aCasa.magnitude);
+                if (cuerpo != null) cuerpo.sharedMaterial = matCamina;
+            }
+            else if (cuerpo != null) cuerpo.sharedMaterial = matQuieta;
+            return;
+        }
+
         Girar(hacia, dt, 2.2f);
         timerGrunido -= dt;
         if (timerGrunido <= 0f) { timerGrunido = Random.Range(5f, 9f); Sonar(grunido, 0.7f); }
@@ -146,7 +164,8 @@ public class ReinaHormiga : MonoBehaviour
         for (float t = 0f; t < 0.18f; t += Time.deltaTime) { pitch = Mathf.Lerp(16f, -14f, t / 0.18f); transform.position += f * 9f * Time.deltaTime; yield return null; }
         Vector3 hacia = jugador.position - transform.position; hacia.y = 0f;
         ModeloVivo.AtacarEn(this);
-        if (hacia.magnitude < alcanceMordida + 1.5f && Vector3.Angle(transform.forward, hacia) < 70f && vidaJugador != null)
+        if (hacia.magnitude < alcanceMordida + 1.5f && Vector3.Angle(transform.forward, hacia) < 70f && vidaJugador != null
+            && Mathf.Abs(jugador.position.y - transform.position.y) < 8f)
             vidaJugador.TakeDamage(danioMordida);
         for (float t = 0f; t < 0.35f; t += Time.deltaTime) { pitch = Mathf.Lerp(-14f, 0f, t / 0.35f); yield return null; }
         estado = Estado.Pelea;
@@ -179,7 +198,9 @@ public class ReinaHormiga : MonoBehaviour
         temblor = 0f; pitch = 0f;
         if (plantillaSoldado != null && puntosLlamado != null && puntosLlamado.Length > 0)
         {
-            int n = Fase2 ? 5 : 3;
+            // tope de soldados vivos (como las crias del Rey Rata): antes se acumulaban sin limite
+            convocados.RemoveAll(x => x == null || !x.gameObject.activeInHierarchy || (x.GetComponent<RatHealth>() != null && x.GetComponent<RatHealth>().IsDead));
+            int n = Mathf.Min(Fase2 ? 5 : 3, MaxSoldados - convocados.Count);
             for (int i = 0; i < n; i++)
             {
                 var p = puntosLlamado[Random.Range(0, puntosLlamado.Length)];
@@ -187,6 +208,7 @@ public class ReinaHormiga : MonoBehaviour
                 var h = Instantiate(plantillaSoldado, p.position + new Vector3(Random.Range(-2f, 2f), 0f, Random.Range(-2f, 2f)), p.rotation, transform.parent);
                 h.gameObject.SetActive(true);
                 h.Enfurecer();
+                convocados.Add(h);
             }
         }
         estado = Estado.Pelea;

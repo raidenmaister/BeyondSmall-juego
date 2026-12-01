@@ -40,7 +40,10 @@ public class Escudo : MonoBehaviour
     GameObject modelo;
     int cuantos;
     bool bloqueando;
-    float peso, inicioBloqueo, rotaHasta;
+    float peso, inicioBloqueo, rotaHasta, finBloqueo = -99f;
+    bool perfectoValido;
+    /// <summary>Al bloquear se camina mas despacio (lo usa PlayerController).</summary>
+    public static float MultVelocidad => Bloqueando ? Instancia.lentitud : 1f;
 
     void Awake() { Instancia = this; }
     void OnDestroy() { if (Instancia == this) Instancia = null; RenderPipelineManager.beginCameraRendering -= AntesDeRender; }
@@ -65,9 +68,17 @@ public class Escudo : MonoBehaviour
     {
         cuantos = ControladorInventario.Instance != null ? ControladorInventario.Instance.GetTotalCount(ItemId) : 0;
         bool quiere = cuantos > 0 && (Controles.Pulsada(Controles.Accion.Bloquear) || probarGuardia) && !GestorPartida.Muerto && Time.time >= rotaHasta;
-        if (quiere && !bloqueando) inicioBloqueo = Time.time;
+        if (quiere && !bloqueando)
+        {
+            inicioBloqueo = Time.time;
+            // el bloqueo perfecto solo vale si la guardia estaba bajada de antes (pulsar y soltar sin parar
+            // abria una ventana perfecta nueva cada vez: casi todos los golpes salian perfectos)
+            perfectoValido = Time.time - finBloqueo > 0.5f;
+        }
+        if (!quiere && bloqueando) finBloqueo = Time.time;
         bloqueando = quiere;
-        if (bloqueando) StatusEffects.Slow(lentitud, 0.15f);
+        // (la lentitud al bloquear la aplica PlayerController con MultVelocidad; antes pasaba por StatusEffects,
+        // que mostraba "Atrapado en telaraña" y pisaba otras ralentizaciones)
         if (modelo != null && modelo.activeSelf != (cuantos > 0)) modelo.SetActive(cuantos > 0);
     }
 
@@ -107,7 +118,7 @@ public class Escudo : MonoBehaviour
         if (hacia.sqrMagnitude > 0.0001f && Vector3.Angle(transform.forward, hacia) > anguloFrente) return danio;   // de lado o por detras
 
         // bloqueo perfecto
-        if (Time.time - inicioBloqueo <= ventanaPerfecto)
+        if (perfectoValido && Time.time - inicioBloqueo <= ventanaPerfecto)
         {
             Sonar(1.35f, 1f);
             Empujar(atacante);
@@ -123,7 +134,7 @@ public class Escudo : MonoBehaviour
         }
         // sin stamina: la guardia se rompe
         rotaHasta = Time.time + guardiaRota;
-        bloqueando = false;
+        bloqueando = false; finBloqueo = Time.time;
         Sonar(0.5f, 1f);
         SurvivalUI.Aviso("¡Te rompieron la guardia!", new Color(1f, 0.55f, 0.4f));
         return danio * 0.6f;

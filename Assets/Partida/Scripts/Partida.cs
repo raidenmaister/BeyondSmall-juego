@@ -84,6 +84,7 @@ public static class Partida
         Borrar(r);
         RanuraActual = r; Dif = d; TiempoJugado = 0f; Pendiente = null;
         Estadisticas.Actual = new Estadisticas();
+        Objetivos.Escaneado = false;        // las señales de la partida anterior no pasan a la nueva
         Ajustes.IntroPendiente = true;
     }
 

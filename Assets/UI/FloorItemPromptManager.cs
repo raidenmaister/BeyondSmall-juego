@@ -382,7 +382,12 @@ public class FloorItemPromptManager : MonoBehaviour
         // Añadir al inventario
         if (ControladorInventario.Instance != null)
         {
-            ControladorInventario.Instance.AddItem(itemId, icon, qty);
+            // mochila llena: el objeto se queda en el suelo (antes desaparecia, baterias incluidas)
+            if (!ControladorInventario.Instance.AddItem(itemId, icon, qty))
+            {
+                SurvivalUI.Aviso("Mochila llena: haz sitio para recoger " + ControladorInventario.NormalizeItemName(itemId), new Color(1f, 0.6f, 0.45f));
+                return;
+            }
         }
 
         Estadisticas.Actual.objetosRecogidos++;

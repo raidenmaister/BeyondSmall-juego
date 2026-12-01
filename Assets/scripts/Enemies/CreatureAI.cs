@@ -172,7 +172,8 @@ public class CreatureAI : MonoBehaviour
     float FilterDamage(float amount)
     {
         if (kind == Kind.Worm && (state == S.Burrowed || (Main != null && Main.sink < -0.3f))) return 0f;
-        if (kind == Kind.Woodlouse && Main != null && Main.curl > 0.5f) return amount * 0.25f;
+        // el caparazon enroscado: las tenazas lo atraviesan (pero no la inmunidad del gusano enterrado)
+        if (kind == Kind.Woodlouse && Main != null && Main.curl > 0.5f && !RatHealth.RompeCorazas) return amount * 0.25f;
         if (kind == Kind.Beetle && state == S.Stunned) return amount * 1.5f;
         return amount;
     }
@@ -218,6 +219,17 @@ public class CreatureAI : MonoBehaviour
 
     // ------------------------------------------------------------------ utilidades de movimiento
     Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
+
+    /// <summary>
+    /// Muerde/embiste al jugador solo si esta a su altura (subido a un mueble encima ya no le alcanza).
+    /// Devuelve true si el golpe entro (para no envenenar a traves del escudo).
+    /// </summary>
+    bool Pegar()
+    {
+        if (playerHealth == null || player == null) return false;
+        if (Mathf.Abs(player.position.y - transform.position.y) > 1.8f) return false;
+        return playerHealth.TakeDamage(attackDamage);
+    }
 
     void Face(Vector3 dir, float dt)
     {
@@ -389,7 +401,7 @@ public class CreatureAI : MonoBehaviour
                 else
                 {
                     SetMove(0f);
-                    if (attackCd <= 0f) { attackCd = attackInterval; cv.Attack(0.25f); if (playerHealth != null) playerHealth.TakeDamage(attackDamage); }
+                    if (attackCd <= 0f) { attackCd = attackInterval; cv.Attack(0.25f); Pegar(); }
                 }
                 break;
 
@@ -442,7 +454,7 @@ public class CreatureAI : MonoBehaviour
                     {
                         attackCd = attackInterval;
                         for (int i = 0; i < antsAlive; i++) visuals[i].Attack(0.3f);
-                        if (playerHealth != null) playerHealth.TakeDamage(attackDamage);
+                        Pegar();
                     }
                 }
                 break;
@@ -495,8 +507,7 @@ public class CreatureAI : MonoBehaviour
                     {
                         attackCd = attackInterval;
                         cv.Attack(0.3f);
-                        if (playerHealth != null) playerHealth.TakeDamage(attackDamage);
-                        StatusEffects.Poison(4f, 4f);
+                        if (Pegar()) StatusEffects.Poison(4f, 4f);   // solo envenena si el golpe entro
                     }
                 }
                 break;
@@ -540,7 +551,7 @@ public class CreatureAI : MonoBehaviour
                     if (melee)
                     {   // cornada cuerpo a cuerpo
                         cv.Attack(0.35f); cv.pitch = 18f;
-                        if (dist < 3.4f && playerHealth != null) playerHealth.TakeDamage(attackDamage);
+                        if (dist < 3.4f) Pegar();
                         attackCd = attackInterval; SetState(S.Recover);
                     }
                     else { lockedDir = toPlayer.normalized; SetState(S.Action); }
@@ -554,7 +565,7 @@ public class CreatureAI : MonoBehaviour
                 if (!hitDone && dist <= 2.1f)
                 {
                     hitDone = true;
-                    if (playerHealth != null) playerHealth.TakeDamage(attackDamage);
+                    Pegar();
                     attackCd = attackInterval; cv.Attack(0.3f); cv.pitch = 20f;
                     SetState(S.Recover); hitDone = true;
                     break;
@@ -631,7 +642,7 @@ public class CreatureAI : MonoBehaviour
                 if (d3 <= 1.7f && !hitDone)
                 {
                     hitDone = true;
-                    if (playerHealth != null) playerHealth.TakeDamage(attackDamage);
+                    Pegar();
                     attackCd = attackInterval; SetState(S.Recover); hitDone = true; lockedDir = -toPlayer.normalized; SetAnim("Run");
                     break;
                 }
@@ -694,7 +705,7 @@ public class CreatureAI : MonoBehaviour
                 if (!hitDone && dist <= 2.0f)
                 {
                     hitDone = true;
-                    if (playerHealth != null) playerHealth.TakeDamage(attackDamage);
+                    Pegar();
                 }
                 Vector3 p = transform.position;
                 bool wall = ZonaJuego.EnBorde(p, enSalon);

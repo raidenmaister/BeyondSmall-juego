@@ -88,7 +88,7 @@ public class ReyRata : MonoBehaviour
     void Start()
     {
         var pc = FindAnyObjectByType<PlayerController>();
-        if (pc != null) { jugador = pc.transform; vidaJugador = pc.GetComponent<PlayerHealth>(); ccJugador = pc.GetComponent<CharacterController>(); }
+        if (pc != null) { jugador = pc.transform; pcJugador = pc; vidaJugador = pc.GetComponent<PlayerHealth>(); ccJugador = pc.GetComponent<CharacterController>(); }
         if (agente != null && !agente.isOnNavMesh && NavMesh.SamplePosition(transform.position, out var hit, 10f, NavMesh.AllAreas)) agente.Warp(hit.position);
         if (agente != null) { agente.updateRotation = false; agente.speed = velocidad; }
         Anim(AQuieta);
@@ -202,7 +202,9 @@ public class ReyRata : MonoBehaviour
 
     void Parar() { if (AgenteListo) agente.ResetPath(); Anim(AQuieta); }
 
-    bool JugadorEnSuelo => ccJugador == null || ccJugador.isGrounded;
+    // PlayerController.IsGrounded no se apaga con los empujones horizontales (la corriente de la cloaca)
+    PlayerController pcJugador;
+    bool JugadorEnSuelo => pcJugador != null ? pcJugador.IsGrounded : (ccJugador == null || ccJugador.isGrounded);
 
     void Empujar(Vector3 desde, float fuerza)
     {

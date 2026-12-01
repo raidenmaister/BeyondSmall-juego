@@ -19,6 +19,11 @@ public class RatHealth : MonoBehaviour
     public static System.Action<RatHealth> AlguienMurio;
     /// <summary>Permite a la IA reducir o anular el daño (armadura, enterrada...).</summary>
     public System.Func<float, float> DamageFilter;
+    /// <summary>
+    /// True mientras pega un arma que atraviesa caparazones (tenazas). Los DamageFilter solo ignoran su ARMADURA
+    /// con esto; las inmunidades y mecanicas (gusano enterrado, Rey Rata sumergido, atragantarlo) siguen valiendo.
+    /// </summary>
+    public static bool RompeCorazas;
     /// <summary>Inmunidad global (Campana: jefes sellados hasta que llegue su mision). Ni las tenazas la atraviesan.</summary>
     public static System.Func<RatHealth, bool> Inmune;
 

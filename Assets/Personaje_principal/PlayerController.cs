@@ -70,6 +70,7 @@ public class PlayerController : MonoBehaviour
     private bool hasQueuedNextCombo = false;
     private float clickDownTime = 0f;
     private bool hasChargedAttackFired = false;
+    private float inicioAccion = -99f;      // cuando se lanzo el ultimo golpe o bloqueo (el animator tarda en entrar)
     private float lastAttackFinishTime = 0f;
 
     // Para la barra de comida: correr y pelear gastan energia
@@ -177,7 +178,7 @@ public class PlayerController : MonoBehaviour
             if (isCrouching) currentSpeed = crouchSpeed;
             else if (isRunning) currentSpeed = runSpeed;
             if (Planeando) currentSpeed = Mathf.Max(currentSpeed, runSpeed * 1.15f);   // al planear se avanza
-            currentSpeed *= StatusEffects.SpeedMultiplier * Pociones.MultVelocidad;
+            currentSpeed *= StatusEffects.SpeedMultiplier * Pociones.MultVelocidad * Escudo.MultVelocidad;
 
             float targetAngle = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg + cameraTransform.eulerAngles.y;
             float angle = Mathf.SmoothDampAngle(transform.eulerAngles.y, targetAngle, ref turnSmoothVelocity, turnSmoothTime);
@@ -305,6 +306,9 @@ public class PlayerController : MonoBehaviour
         }
         else
         {
+            // el animator tarda ~0.1 s en entrar al estado del golpe (transicion desde Any State): en ese hueco
+            // no se suelta la accion (antes un doble clic daba dos golpes enteros y dejaba moverse y saltar)
+            if (isAttacking && Time.time - inicioAccion < 0.25f) return;
             ReleaseAction();
         }
     }
@@ -319,7 +323,9 @@ public class PlayerController : MonoBehaviour
             if (hasQueuedNextCombo)
             {
                 hasQueuedNextCombo = false;
-                if (playerStamina == null || playerStamina.TryConsumeStamina(CosteGolpe))
+                // el golpe en cola no sale si mientras tanto subiste el escudo, saltaste o se bloquearon los controles
+                bool puede = isGrounded && !isCrouching && !Escudo.Bloqueando && !Controles.Bloqueado && !GestorPartida.Muerto;
+                if (puede && (playerStamina == null || playerStamina.TryConsumeStamina(CosteGolpe)))
                 {
                     ExecuteNextComboStep();
                 }
@@ -333,6 +339,9 @@ public class PlayerController : MonoBehaviour
         {
             // en el aire o con el escudo arriba no se golpea, pero el clic se guarda un momento
             if (Controles.Bajada(Controles.Accion.Atacar)) ataquePedido = Time.time;
+            // y lo que se mantenga pulsado aqui no cuenta como carga (antes, al bajar el escudo o aterrizar
+            // con el clic apretado salia un golpe cargado x2 al instante)
+            hasChargedAttackFired = true;
             return;
         }
 
@@ -387,7 +396,7 @@ public class PlayerController : MonoBehaviour
                 ClearAnimatorTriggers();
                 animator.SetTrigger("HeavyAttack");
                 hasChargedAttackFired = true;
-                isAttacking = true;
+                isAttacking = true; inicioAccion = Time.time;
                 PerformAttackHit(true);
                 ResetCombo();
             }
@@ -405,7 +414,7 @@ public class PlayerController : MonoBehaviour
 
     void ExecuteNextComboStep()
     {
-        isAttacking = true;
+        isAttacking = true; inicioAccion = Time.time;
         ClearAnimatorTriggers();
 
         if (comboStep == 0)
@@ -448,7 +457,7 @@ public class PlayerController : MonoBehaviour
                 // Verificar que el impacto esté dentro del cono frontal del arma
                 Vector3 toTarget = hit.bounds.center - transform.position;
                 toTarget.y = 0f;
-                if (toTarget.sqrMagnitude > 0.001f && Vector3.Angle(transform.forward, toTarget.normalized) <= cono)
+                if (toTarget.sqrMagnitude > 0.001f && Vector3.Angle(transform.forward, toTarget.normalized) <= cono && AlAlcance(hit.bounds, ratHealth))
                 {
                     golpeados.Add(ratHealth);
                     ApplyHitToRat(ratHealth);
@@ -482,7 +491,9 @@ public class PlayerController : MonoBehaviour
                 if (horizontalDistance <= maxDist)
                 {
                     float angle = Vector3.Angle(transform.forward, toPoint.normalized);
-                    if (angle <= cono) // Frente a la vista del jugador
+                    var col = ratHealth.GetComponentInChildren<Collider>();
+                    Bounds b = col != null ? col.bounds : new Bounds(targetPoint + Vector3.up * 0.4f, Vector3.one * 0.8f);
+                    if (angle <= cono && AlAlcance(b, ratHealth)) // Frente a la vista del jugador, a su altura y sin pared en medio
                     {
                         ApplyHitToRat(ratHealth);
                         hitFound = true;
@@ -493,6 +504,29 @@ public class PlayerController : MonoBehaviour
         }
 
         OnPunch?.Invoke(hitFound);
+    }
+
+    /// <summary>
+    /// El bicho tiene que estar a la altura del jugador (ni debajo del mueble en el que estas ni encima) y sin
+    /// pared ni suelo en medio. Antes se pegaba a traves de suelos y paredes.
+    /// </summary>
+    bool AlAlcance(Bounds b, RatHealth objetivo)
+    {
+        float y = transform.position.y;
+        if (b.max.y < y - 0.5f || b.min.y > y + 2.4f) return false;
+        Vector3 ojo = transform.position + Vector3.up * 1.0f;
+        Vector3 dest = b.ClosestPoint(ojo);
+        Vector3 d = dest - ojo;
+        float dist = d.magnitude;
+        if (dist < 0.05f) return true;
+        // (los bichos usan colliders trigger: el rayo solo choca con el escenario)
+        foreach (var h in Physics.RaycastAll(ojo, d / dist, dist, ~0, QueryTriggerInteraction.Ignore))
+        {
+            if (h.collider.transform.IsChildOf(transform)) continue;
+            if (h.collider.GetComponentInParent<RatHealth>() == objetivo) continue;
+            return false;
+        }
+        return true;
     }
 
     bool golpeCargado;
@@ -506,11 +540,11 @@ public class PlayerController : MonoBehaviour
         float hecho;
         if (arma != null && arma.rompeCorazas && ratHealth.DamageFilter != null)
         {
-            // las tenazas muerden a traves del caparazon: se salta la armadura de la IA
-            var filtro = ratHealth.DamageFilter;
-            ratHealth.DamageFilter = null;
-            hecho = ratHealth.TakeDamage(danio);
-            ratHealth.DamageFilter = filtro;
+            // las tenazas muerden a traves del caparazon: se salta la armadura de la IA, pero no sus inmunidades
+            // ni mecanicas (antes se quitaba el filtro entero: Rey Rata herible sumergido e imposible de atragantar)
+            RatHealth.RompeCorazas = true;
+            try { hecho = ratHealth.TakeDamage(danio); }
+            finally { RatHealth.RompeCorazas = false; }
             if (hecho > 0f) Juice.Chispas(ratHealth.transform.position + Vector3.up * 0.6f, new Color(0.7f, 0.85f, 1f), 10, 3f);
         }
         else hecho = ratHealth.TakeDamage(danio);
@@ -558,7 +592,7 @@ public class PlayerController : MonoBehaviour
             {
                 ClearAnimatorTriggers();
                 animator.SetTrigger("BlockTrigger");
-                isAttacking = true;
+                isAttacking = true; inicioAccion = Time.time;
             }
         }
     }

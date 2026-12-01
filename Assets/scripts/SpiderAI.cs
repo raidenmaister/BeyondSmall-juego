@@ -58,6 +58,7 @@ public class SpiderAI : MonoBehaviour
     private Vector3 homePosition;
     private Quaternion homeRotation;
     private float attackTimer;
+    private float ultimoGolpe = -99f;
     private float recoveryTimer;
     private Vector3 knockbackVelocity;
     private string currentAnim = "";
@@ -169,10 +170,12 @@ public class SpiderAI : MonoBehaviour
                 if (attackTimer <= 0f)
                 {
                     attackTimer = attackInterval;
+                    ultimoGolpe = Time.time;
                     currentAnim = ""; // fuerza reinicio de la animación de ataque
                     Play("Attack");
                     ModeloVivo.AtacarEn(this);
-                    if (playerHealth != null) playerHealth.TakeDamage(attackDamage);
+                    // solo si el jugador esta a su altura (subido a un mueble encima ya no le alcanza)
+                    if (playerHealth != null && Mathf.Abs(player.position.y - transform.position.y) < 1.6f) playerHealth.TakeDamage(attackDamage);
                 }
                 break;
 
@@ -229,7 +232,8 @@ public class SpiderAI : MonoBehaviour
             case SpiderState.Idle: Play("Idle"); break;
             case SpiderState.Run:
             case SpiderState.Return: Play("Run"); break;
-            case SpiderState.Attack: attackTimer = 0f; break;
+            // respeta el intervalo desde el ultimo golpe (alejarse y volver ya no da un golpe instantaneo)
+            case SpiderState.Attack: attackTimer = Mathf.Max(0f, attackInterval - (Time.time - ultimoGolpe)); break;
             case SpiderState.HitRecovery: Play("Idle"); break;
         }
     }

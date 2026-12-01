@@ -53,7 +53,8 @@ public class StatusEffects : MonoBehaviour
     {
         var s = Get();
         if (s == null) return;
-        s.poisonDps = damagePerSecond;
+        // un veneno flojo (el agua de la cloaca) no rebaja uno fuerte que ya esta actuando (el del ciempies)
+        s.poisonDps = Time.time < s.poisonUntil ? Mathf.Max(s.poisonDps, damagePerSecond) : damagePerSecond;
         s.poisonUntil = Mathf.Max(s.poisonUntil, Time.time + seconds);
     }
 

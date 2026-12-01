@@ -51,9 +51,8 @@ public class EnemyProjectile : MonoBehaviour
 
     void Update()
     {
-        transform.position += velocity * Time.deltaTime;
+        Vector3 paso = velocity * Time.deltaTime;
         life -= Time.deltaTime;
-        if (life <= 0f || transform.position.y <= 0.1f) { Splat(); return; }
 
         if (player != null)
         {
@@ -63,16 +62,44 @@ public class EnemyProjectile : MonoBehaviour
                 if (playerHealth != null && damage > 0f) playerHealth.TakeDamage(damage);
                 if (slowSeconds > 0f) StatusEffects.Slow(slowMultiplier, slowSeconds, textoLento);
                 Destroy(gameObject);
+                return;
             }
+        }
+
+        // choca con el escenario (suelo, paredes, muebles). Antes se deshacia al bajar de y=0.1: bajo tierra
+        // (la camara de la Reina Hormiga, el trono del Rey Rata) el acido y la basura morian al nacer.
+        RaycastHit h;
+        if (Choca(transform.position, paso, out h)) { Splat(h.point, h.normal.y > 0.5f); return; }
+        transform.position += paso;
+        if (life <= 0f)
+        {
+            bool suelo = Physics.Raycast(transform.position, Vector3.down, out h, 30f, ~0, QueryTriggerInteraction.Ignore);
+            Splat(suelo ? h.point : transform.position, suelo);
         }
     }
 
-    void Splat()
+    /// <summary>Lo primero solido en el camino que no sea un bicho (el que dispara) ni el jugador (ya se mira arriba).</summary>
+    static bool Choca(Vector3 desde, Vector3 paso, out RaycastHit mejor)
     {
+        mejor = default;
+        float d = paso.magnitude;
+        if (d < 0.0001f) return false;
+        bool hay = false;
+        foreach (var h in Physics.RaycastAll(desde, paso / d, d, ~0, QueryTriggerInteraction.Ignore))
+        {
+            if (h.collider.GetComponentInParent<RatHealth>() != null || h.collider.GetComponentInParent<PlayerController>() != null) continue;
+            if (!hay || h.distance < mejor.distance) { mejor = h; hay = true; }
+        }
+        return hay;
+    }
+
+    void Splat(Vector3 donde, bool mancha)
+    {
+        if (!mancha) { Destroy(gameObject); return; }
         // mancha en el suelo que se desvanece
         var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         Object.Destroy(go.GetComponent<Collider>());
-        go.transform.position = new Vector3(transform.position.x, 0.17f, transform.position.z);
+        go.transform.position = donde + Vector3.up * 0.02f;
         go.transform.localScale = new Vector3(transform.localScale.x * 2.2f, 0.01f, transform.localScale.x * 2.2f);
         var r = go.GetComponent<Renderer>();
         r.sharedMaterial = GetComponent<Renderer>().sharedMaterial;

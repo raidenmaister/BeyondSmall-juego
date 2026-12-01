@@ -82,8 +82,15 @@ public class Campfire : MonoBehaviour
             {
                 if (inv != null && inv.RemoveItem("Carne", 1))
                 {
-                    inv.AddItem("Carne_Cocinada", iconoCarneCocinada, 1);
-                    SurvivalUI.Aviso("¡Carne cocinada!", new Color(1f, 0.8f, 0.4f));
+                    if (inv.AddItem("Carne_Cocinada", iconoCarneCocinada, 1))
+                        SurvivalUI.Aviso("¡Carne cocinada!", new Color(1f, 0.8f, 0.4f));
+                    else
+                    {
+                        // mochila llena: la carne cruda vuelve (su pila sigue ahi) en vez de perderse
+                        inv.AddItem("Carne", null, 1);
+                        SurvivalUI.Aviso("Mochila llena: no cabe la carne cocinada", new Color(1f, 0.6f, 0.45f));
+                        Detener();
+                    }
                 }
                 progreso = 0f;
                 PintarCarne(0f);

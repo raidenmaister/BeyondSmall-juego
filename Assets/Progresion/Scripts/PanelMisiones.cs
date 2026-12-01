@@ -59,7 +59,8 @@ public class PanelMisiones : MonoBehaviour
         Abierto = false;
         cuadroCierre = Time.frameCount;
         lienzo.gameObject.SetActive(false);
-        Time.timeScale = escalaAntes > 0f ? escalaAntes : 1f; Controles.Bloqueado = bloqueadoAntes;
+        // siempre a velocidad normal (abierto durante un hitstop o camara lenta se quedaba lento para siempre)
+        Time.timeScale = 1f; Controles.Bloqueado = bloqueadoAntes;
         Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
     }
 

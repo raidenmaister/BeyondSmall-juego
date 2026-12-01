@@ -271,7 +271,15 @@ public class GestorPartida : MonoBehaviour
             d.posJugador = pc.transform.position;
             d.rotJugador = pc.transform.eulerAngles.y;
         }
-        if (vida != null) { d.vida = vida.CurrentHealth; d.vidaMax = vida.MaxHealth; }
+        if (vida != null)
+        {
+            // se guarda la vida SIN el peto ni la pocion de vida: al cargar, Mejoras vuelve a poner el peto
+            // (antes se guardaba con los bonos y la pocion o el peto se sumaban para siempre)
+            var mej = vida.GetComponent<Mejoras>();
+            float baseMax = mej != null ? mej.VidaSinBonos() : vida.MaxHealth;
+            d.vidaMax = baseMax;
+            d.vida = Mathf.Clamp(vida.CurrentHealth - (vida.MaxHealth - baseMax), 1f, baseMax);
+        }
         if (PlayerHunger.Instance != null) d.comida = PlayerHunger.Instance.CurrentFood;
         if (DayNightCycle.Instance != null) d.hora = DayNightCycle.Instance.hora;
 

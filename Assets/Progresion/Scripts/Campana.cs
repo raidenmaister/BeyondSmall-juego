@@ -152,7 +152,36 @@ public class Campana : MonoBehaviour
         if (ControladorInventario.Instance != null) n += ControladorInventario.Instance.GetTotalCount(MaquinaCrecimiento.ItemBateria);
         foreach (var w in FindObjectsByType<WorldItem>(FindObjectsInactive.Exclude))
             if (w != null && w.itemId == MaquinaCrecimiento.ItemBateria && w.name != "BATERIA_Bolita") n++;
+        foreach (var m in Mochila.Todas)
+            if (m != null) foreach (var s in m.items) if (s != null && s.id == MaquinaCrecimiento.ItemBateria) n += s.cantidad;
         return n;
+    }
+
+    /// <summary>Una pila a la mochila; si no cabe, cae al suelo junto a 'cerca' (nunca se pierde).</summary>
+    static void DarPila(Vector3 cerca)
+    {
+        var inv = ControladorInventario.Instance;
+        if (inv != null && inv.AddItem(MaquinaCrecimiento.ItemBateria, inv.GetIconByName(MaquinaCrecimiento.ItemBateria), 1)) return;
+        var prefab = Resources.Load<GameObject>("Drops/Bateria");
+        if (prefab == null) return;
+        var go = Instantiate(prefab, cerca + Vector3.up * 1.2f, Quaternion.identity);
+        go.name = "Drop_Bateria";
+        var wi = go.GetComponent<WorldItem>(); if (wi != null) { wi.itemId = MaquinaCrecimiento.ItemBateria; wi.quantity = 1; }
+        if (FloorItemPromptManager.Instance != null) FloorItemPromptManager.Instance.RegisterTrackedItem(go);
+        SurvivalUI.Aviso("Mochila llena: la bateria verde quedo en el suelo", new Color(1f, 0.6f, 0.45f));
+    }
+
+    /// <summary>
+    /// Al cargar: cada jefe derrotado tiene que haber dejado su pila. Si se guardo justo entre la muerte del jefe y
+    /// la caida de la pila (o durante la corriente del Rey Rata), la que falta va a la mochila.
+    /// </summary>
+    void RepararPilas()
+    {
+        int faltan = JefesDerrotados() - BateriasEnJuego();
+        if (faltan <= 0 || jugador == null) return;
+        for (int i = 0; i < faltan; i++) DarPila(jugador.position);
+        Debug.Log("[Campana] pilas repuestas al cargar: " + faltan);
+        SurvivalUI.Aviso("Recuperaste " + (faltan == 1 ? "una bateria verde" : faltan + " baterias verdes") + " de un jefe derrotado", new Color(0.4f, 1f, 0.55f));
     }
 
     // ------------------------------------------------------------------ la corriente (tras el Rey Rata)
@@ -162,6 +191,8 @@ public class Campana : MonoBehaviour
     IEnumerator Corriente(Vector3 trono)
     {
         fase = Fase.Corriente;
+        // si se guarda durante la corriente, al cargar se retoma la cuenta atras (antes se saltaba la hecatombe)
+        E.faseFinal = 1; E.restanteFinal = MinutosPreparacion() * 60f;
         yield return new WaitForSecondsRealtime(2.5f);
         Aviso.Mostrar("<temblor>¡LA CLOACA SE INUNDA!</temblor>", new Color(0.55f, 0.85f, 1f), 3f);
         for (float t = 0f; t < 3f; t += Time.deltaTime) { Juice.Sacudir(0.05f); yield return null; }
@@ -174,12 +205,13 @@ public class Campana : MonoBehaviour
         bool tiene = false;
         foreach (var w in FindObjectsByType<WorldItem>(FindObjectsInactive.Exclude))
             if (w != null && w.itemId == MaquinaCrecimiento.ItemBateria && w.name != "BATERIA_Bolita" && Vector3.Distance(w.transform.position, trono) < 60f) { Destroy(w.gameObject); tiene = true; }
-        if (inv != null && (tiene || BateriasEnJuego() < 4)) inv.AddItem(MaquinaCrecimiento.ItemBateria, inv.GetIconByName(MaquinaCrecimiento.ItemBateria), 1);
+        bool darPila = inv != null && (tiene || BateriasEnJuego() < 4);
         // a la superficie, lejos de todo
         var pc = FindAnyObjectByType<PlayerController>();
+        Vector3 destino = PuntoSuelo(SalidaCorriente);
+        if (darPila) DarPila(destino);
         if (pc != null)
         {
-            Vector3 destino = PuntoSuelo(SalidaCorriente);
             var cc = pc.GetComponent<CharacterController>();
             if (cc != null) cc.enabled = false;
             Vector3 haciaCabina = MaquinaCrecimiento.Instancia.transform.position - destino; haciaCabina.y = 0f;
@@ -280,6 +312,7 @@ public class Campana : MonoBehaviour
         if (!restaurado && Time.unscaledTime - inicio > 3f)
         {
             restaurado = true;
+            RepararPilas();
             if (E.faseFinal == 1 && fase == Fase.Historia) EmpezarCuentaAtras(Mathf.Max(30f, E.restanteFinal));
             else if (E.faseFinal == 2 && fase == Fase.Historia) EmpezarHecatombe();
         }

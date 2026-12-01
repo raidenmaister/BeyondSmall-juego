@@ -54,22 +54,26 @@ public class PlayerHealth : MonoBehaviour
     }
 
     /// <summary>Daño de animales (mordidas, picaduras, veneno, proyectiles). En pacifico no hace nada.</summary>
-    public void TakeDamage(float amount) { TakeDamage(amount, true); }
+    /// <summary>Devuelve true si el golpe entro (no lo paro el escudo, la invulnerabilidad ni el modo pacifico).</summary>
+    public bool TakeDamage(float amount) { return TakeDamage(amount, true); }
 
     /// <summary>bloqueable = false para el veneno (ya esta adentro, el escudo no sirve).</summary>
-    public void TakeDamage(float amount, bool bloqueable)
+    public bool TakeDamage(float amount, bool bloqueable)
     {
-        if (!Partida.Agresivos) return;
-        if (bloqueable && Time.time < invulnerableHasta) return;
+        if (!Partida.Agresivos) return false;
+        if (bloqueable && Time.time < invulnerableHasta) return false;
         if (bloqueable && Escudo.Instancia != null) amount = Escudo.Instancia.Filtrar(amount);
         amount *= Pociones.MultRecibido;   // pocion de caparazon
+        float antes = currentHealth;
         DanioEntorno(amount);
+        bool entro = currentHealth < antes;
         if (bloqueable && amount >= 1f && !IsDead)
         {
             invulnerableHasta = Time.time + invulnerableTrasGolpe;
             AlRecibirGolpe?.Invoke(amount);
         }
         else if (bloqueable && IsDead) AlRecibirGolpe?.Invoke(amount);
+        return entro;
     }
 
     /// <summary>Daño que no viene de animales (hambre): cuenta en todas las dificultades.</summary>

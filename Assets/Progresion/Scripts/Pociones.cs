@@ -73,8 +73,14 @@ public class Pociones : MonoBehaviour
     readonly Dictionary<string, (GameObject go, Image barra, TextMeshProUGUI txt)> iconos = new Dictionary<string, (GameObject, Image, TextMeshProUGUI)>();
     bool avisado;
 
+    /// <summary>Vida maxima que la pocion de vida esta sumando ahora (0 o 80). Al guardar se descuenta.</summary>
+    public float ExtraPuesto => vidaExtraPuesta ? VidaExtra : 0f;
+
     void Start()
     {
+        // escena nueva (cargar partida, reintentar): las pociones no se guardan, asi que no quedan activas.
+        // Antes 'activos' sobrevivia y la vida extra nunca se quitaba (+80 de vida maxima para siempre)
+        activos.Clear();
         vida = GetComponent<PlayerHealth>();
         if (QuickAccessBar.Instance != null) QuickAccessBar.Instance.OnQuickSlotUsed += AlUsarRapido;
         CrearHud();

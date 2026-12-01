@@ -214,7 +214,9 @@ public class MapaUI : MonoBehaviour
     void Cerrar()
     {
         Abierto = false; cuadroCierre = Time.frameCount;
-        Time.timeScale = escalaAntes > 0f ? escalaAntes : 1f; Controles.Bloqueado = bloqueadoAntes;
+        // siempre a velocidad normal: si se abrio durante un hitstop o la camara lenta, Juice ya solto ese efecto
+        // y restaurar la escala de entonces dejaba el juego lento para siempre
+        Time.timeScale = 1f; Controles.Bloqueado = bloqueadoAntes;
         Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
         canvas.gameObject.SetActive(false);
         Sonar(rec != null ? rec.sonidoAtras : null, 0.8f);
