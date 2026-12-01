@@ -37,6 +37,7 @@ public class RatHealth : MonoBehaviour
 
         currentHealth = Mathf.Max(0f, currentHealth - amount);
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
+        MusicaJuego.Amenaza();          // hay pelea: musica de combate
 
         if (IsDead)
         {

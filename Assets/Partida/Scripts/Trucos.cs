@@ -4,6 +4,7 @@ using UnityEngine;
 /// Trucos para probar el juego (los crea GestorPartida en la escena del juego).
 ///   Ctrl + Shift + B : te da las baterias verdes que faltan para encender la cabina
 ///                      (las 2 que aun no estan en el mundo; nunca pasa de 4 entre puestas y en el inventario).
+///   F1               : el panel de pruebas completo (ir a cada zona, curar, hora, armas...). Ver PanelAdmin.
 /// </summary>
 public class Trucos : MonoBehaviour
 {

@@ -75,7 +75,7 @@ public class PlayerHealth : MonoBehaviour
     /// <summary>Daño que no viene de animales (hambre): cuenta en todas las dificultades.</summary>
     public void DanioEntorno(float amount)
     {
-        if (IsDead || amount <= 0f || FinalJuego.Activo) return;
+        if (IsDead || amount <= 0f || FinalJuego.Activo || PanelAdmin.Invulnerable) return;
 
         currentHealth = Mathf.Max(0f, currentHealth - amount);
         UpdateUI(immediate: false);

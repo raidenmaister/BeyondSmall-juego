@@ -35,6 +35,8 @@ public static class Partida
     /// <summary>Vida de los animales: mas en dificil y extremo.</summary>
     public static float MultiplicadorVida => Dif >= Dificultad.Dificil ? 1.6f : 1f;
     public static bool NochePeligrosa => Dif >= Dificultad.Dificil;
+    /// <summary>Extremo: todavia mas bichos que dificil (el doble de noche) y tambien rondan de dia.</summary>
+    public static bool BichosDeDia => Dif == Dificultad.Extremo;
     public static bool UnaVida => Dif == Dificultad.Extremo;
 
     static string Carpeta => Path.Combine(Application.persistentDataPath, "partidas");
@@ -113,7 +115,7 @@ public static class Partida
         {
             case Dificultad.Pacifico: return "Los animales no te atacan ni te persiguen. Explora con calma; solo el hambre puede hacerte daño.";
             case Dificultad.Dificil: return "De noche salen muchos mas animales, y todos los bichos tienen mas vida.";
-            case Dificultad.Extremo: return "Como Dificil, pero solo tienes una vida: si mueres, la partida se borra y todo vuelve a empezar desde cero.";
+            case Dificultad.Extremo: return "Aun mas animales que en Dificil: el doble de noche, y tambien rondan de dia. Y solo tienes una vida: si mueres, la partida se borra y todo vuelve a empezar desde cero.";
             default: return "La experiencia original: los bichos defienden su territorio y atacan si te acercas.";
         }
     }

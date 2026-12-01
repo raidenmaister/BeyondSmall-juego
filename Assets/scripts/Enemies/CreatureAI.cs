@@ -266,6 +266,8 @@ public class CreatureAI : MonoBehaviour
             avisoPasivo = true;
             SurvivalUI.Aviso("Este bicho es tranquilo: solo se defiende si lo golpeas", new Color(0.75f, 0.95f, 0.7f));
         }
+        // te persigue o te ataca de cerca: la musica de fondo pasa a combate
+        if ((state == S.Chase || state == S.Windup || state == S.Action) && dist < 45f) MusicaJuego.Amenaza();
 
         switch (kind)
         {

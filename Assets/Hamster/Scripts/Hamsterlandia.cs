@@ -73,7 +73,9 @@ public class Hamsterlandia : MonoBehaviour
         volCapas = new float[capas != null ? capas.Length : 0];
         // las capas del vals suenan juntas desde el principio (en silencio) para que empalmen
         double cuando = AudioSettings.dspTime + 0.2;
-        if (capas != null) foreach (var c in capas) if (c != null) { c.volume = 0f; c.loop = true; c.PlayScheduled(cuando); }
+        // prioridad maxima: con muchos sonidos a la vez Unity apaga las voces de menos prioridad y el vals se cortaba
+        if (capas != null) foreach (var c in capas) if (c != null) { c.priority = 0; c.volume = 0f; c.loop = true; c.PlayScheduled(cuando); }
+        if (galope != null) galope.priority = 0;
         if (ambiente != null) { ambiente.volume = 0f; ambiente.loop = true; ambiente.Play(); }
         if (ruedaAudio != null) { ruedaAudio.volume = 0f; ruedaAudio.loop = true; ruedaAudio.Play(); }
         Puerta(false, true); Trampilla(false, true);

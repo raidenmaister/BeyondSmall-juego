@@ -479,7 +479,8 @@ public class ModoTrailer : MonoBehaviour
         ActualizarRayos(cam, peso);
         RealzarAmbiente();
 
-        if (Input.GetKeyDown(KeyCode.F1)) { if (hudOculto) MostrarHud(); else OcultarHud(); }
+        // F2 (antes F1; F1 es ahora el panel de pruebas, PanelAdmin, en cualquier modo)
+        if (Input.GetKeyDown(KeyCode.F2)) { if (hudOculto) MostrarHud(); else OcultarHud(); }
         if (hudOculto && Time.unscaledTime >= siguienteHud) OcultarHud();
     }
 

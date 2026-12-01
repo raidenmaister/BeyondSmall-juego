@@ -296,7 +296,7 @@ public class CreditosFinal : MonoBehaviour
         Seccion("MUSICA");
         Item_("Tema del final: compuesto para Beyond Small");
         Item_("Vals de Hamsterlandia y galope de Bolita: sintetizados por codigo");
-        Peque("Musica del menu: Music Ethereal (archivos del proyecto)");
+        Peque("Musica del menu y del juego: Music Ethereal, Suspenseful y Exciting (archivos del proyecto)");
         Seccion("TIPOGRAFIA");
         Item_("Barlow y Barlow Condensed");
         Peque("Jeremy Tribby (SIL Open Font License)  ·  github.com/jpt/barlow");

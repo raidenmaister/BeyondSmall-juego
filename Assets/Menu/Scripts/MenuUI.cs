@@ -47,6 +47,8 @@ public class MenuUI : MonoBehaviour
         public string titulo;
         public List<Fila> filas = new List<Fila>();
         public GameObject raiz;
+        public GameObject frente;       // solo la lista principal: logo, opciones y ayuda (se esconden bajo un panel)
+        public RectTransform caja;      // solo los paneles: la caja centrada
         public RectTransform contenido;
         public float altoVisible;
         public bool esLista;            // lista principal (sin panel) al estilo Portal
@@ -278,13 +280,22 @@ public class MenuUI : MonoBehaviour
 
     void ConstruirLista(Pantalla p)
     {
-        var raiz = Rect("Principal", (RectTransform)grupoMenu.transform); Estirar(raiz);
-        p.raiz = raiz.gameObject;
+        var fondoLista = Rect("Principal", (RectTransform)grupoMenu.transform); Estirar(fondoLista);
+        p.raiz = fondoLista.gameObject;
         if (modo == Modo.Pausa)
         {
-            var os = Imagen("Oscurecer", raiz, new Color(0.01f, 0.02f, 0.03f, 0.72f)); Estirar(os.rectTransform);
-            var izq = Imagen("Degradado", raiz, new Color(0, 0, 0, 0.7f)); izq.sprite = degradadoIzq;
+            var os = Imagen("Oscurecer", fondoLista, new Color(0.01f, 0.02f, 0.03f, 0.72f)); Estirar(os.rectTransform);
+            var izq = Imagen("Degradado", fondoLista, new Color(0, 0, 0, 0.7f)); izq.sprite = degradadoIzq;
             var ri = izq.rectTransform; ri.anchorMin = Vector2.zero; ri.anchorMax = new Vector2(0.6f, 1); ri.offsetMin = ri.offsetMax = Vector2.zero;
+        }
+        // logo, opciones y ayuda van en "Frente": cuando se abre un panel encima se esconden, porque el panel
+        // tapaba medio logo y media lista y sus letras se veian cortadas (y a traves del panel)
+        var raiz = Rect("Frente", fondoLista); Estirar(raiz);
+        p.frente = raiz.gameObject;
+        Canvas.ForceUpdateCanvases();
+        AjustarAlLienzo(p);
+        if (modo == Modo.Pausa)
+        {
             var tp = Texto("Pausa", raiz, "PAUSA", 26, TextAlignmentOptions.TopLeft, recursos.fuenteTexto);
             var rtp = tp.rectTransform; rtp.anchorMin = rtp.anchorMax = new Vector2(0, 1); rtp.pivot = new Vector2(0, 1);
             rtp.anchoredPosition = new Vector2(128, -292); rtp.sizeDelta = new Vector2(400, 40); tp.characterSpacing = 18; tp.color = recursos.acento;
@@ -363,7 +374,7 @@ public class MenuUI : MonoBehaviour
                 p.filas.Add(Opcion("Limite de FPS", () => new[] { "Sin limite", "30", "60", "120", "144" }, () => System.Array.IndexOf(new[] { 0, 30, 60, 120, 144 }, Ajustes.LimiteFps) is int x && x >= 0 ? x : 0, k => Ajustes.LimiteFps = new[] { 0, 30, 60, 120, 144 }[k]));
                 p.filas.Add(Deslizador("Brillo", () => Ajustes.Brillo, v => Ajustes.Brillo = v, -1, 1, 0.05f, v => (v >= 0 ? "+" : "") + Mathf.RoundToInt(v * 100)));
                 p.filas.Add(Opcion("Mostrar FPS", () => SiNo, () => Ajustes.MostrarFps ? 0 : 1, k => Ajustes.MostrarFps = k == 0));
-                p.filas.Add(Opcion("Modo trailer (F1 oculta el HUD)", () => SiNo, () => Ajustes.Trailer ? 0 : 1, k => Ajustes.Trailer = k == 0));
+                p.filas.Add(Opcion("Modo trailer (F2 oculta el HUD)", () => SiNo, () => Ajustes.Trailer ? 0 : 1, k => Ajustes.Trailer = k == 0));
                 break;
             case 2:
                 foreach (Controles.Accion a in System.Enum.GetValues(typeof(Controles.Accion)))
@@ -572,19 +583,29 @@ public class MenuUI : MonoBehaviour
     {
         Sonar(recursos.sonidoAceptar, 0.95f);
         var p = new Pantalla { titulo = "" };
-        p.filas.Add(Boton("Si", () => { pila.Remove(p); Destroy(p.raiz); siAcepta(); }));
+        p.filas.Add(Boton("Si", () => { pila.Remove(p); Destroy(p.raiz); MostrarFrente(); siAcepta(); }));
         p.filas.Add(Boton("No", () => Atras()));
-        ConstruirPanel(p, 640, 330, false);
-        var t = Texto("Pregunta", p.contenido.parent as RectTransform, pregunta, 34, TextAlignmentOptions.Center, recursos.fuenteTexto);
-        var r = t.rectTransform; r.anchorMin = new Vector2(0, 1); r.anchorMax = new Vector2(1, 1); r.pivot = new Vector2(0.5f, 1); r.anchoredPosition = new Vector2(0, -40); r.sizeDelta = new Vector2(-60, 130);
-        // botones en horizontal
+        ConstruirPanel(p, 680, 340, false);
+        // la pregunta ocupa la parte de arriba del panel y los botones van en una franja propia abajo.
+        // (antes los botones colgaban de "Contenido", que solo mide lo que dos filas: quedaban a media altura,
+        // justo encima de la pregunta)
+        var vista = (RectTransform)p.contenido.parent;
+        const float franja = 76f;
+        var t = Texto("Pregunta", vista, pregunta, 34, TextAlignmentOptions.Center, recursos.fuenteTexto);
+        var r = t.rectTransform; r.anchorMin = new Vector2(0, 0); r.anchorMax = new Vector2(1, 1);
+        r.offsetMin = new Vector2(10, franja + 8f); r.offsetMax = new Vector2(-10, -4);
+        t.textWrappingMode = TextWrappingModes.Normal;
+        t.enableAutoSizing = true; t.fontSizeMin = 20; t.fontSizeMax = 34;      // preguntas largas: se encogen, no se salen
+        // botones en horizontal, al fondo
         for (int i = 0; i < 2; i++)
         {
             var f = p.filas[i];
+            f.rt.SetParent(vista, false);
             f.rt.anchorMin = f.rt.anchorMax = new Vector2(0.5f, 0); f.rt.pivot = new Vector2(0.5f, 0);
-            f.rt.sizeDelta = new Vector2(220, 52); f.rt.anchoredPosition = new Vector2(i == 0 ? -125 : 125, 0);
+            f.rt.sizeDelta = new Vector2(220, 52); f.rt.anchoredPosition = new Vector2(i == 0 ? -125 : 125, 10);
             f.etiqueta.alignment = TextAlignmentOptions.Center;
         }
+        p.altoVisible = 99999f;     // nada que desplazar
         p.indice = 1;   // por seguridad, "No" seleccionado
         Empujar(p);
     }
@@ -597,6 +618,9 @@ public class MenuUI : MonoBehaviour
         var tapa = Imagen("Tapa", raiz, new Color(0, 0, 0, 0.55f)); Estirar(tapa.rectTransform);
         var caja = Imagen("Caja", raiz, new Color(0.06f, 0.075f, 0.085f, 0.94f));
         var rc = caja.rectTransform; rc.anchorMin = rc.anchorMax = new Vector2(0.5f, 0.5f); rc.sizeDelta = new Vector2(ancho, alto);
+        p.caja = rc;
+        Canvas.ForceUpdateCanvases();
+        AjustarAlLienzo(p);
         var borde = Imagen("Borde", rc, recursos.acento); var rb = borde.rectTransform;
         rb.anchorMin = new Vector2(0, 1); rb.anchorMax = new Vector2(1, 1); rb.pivot = new Vector2(0.5f, 1); rb.sizeDelta = new Vector2(0, 3);
         float arriba = 30f;
@@ -722,8 +746,45 @@ public class MenuUI : MonoBehaviour
         if (Actual != null && !Actual.esLista) Actual.raiz.SetActive(false);
         pila.Add(p);
         p.raiz.SetActive(true);
+        MostrarFrente();
         Resaltar(p, true);
         StartCoroutine(Aparecer(p.raiz));
+    }
+
+    /// <summary>
+    /// El menu esta dibujado para un lienzo de 1080 de alto. En pantallas muy anchas (21:9, 32:9) o casi cuadradas
+    /// el lienzo mide menos, y la lista se montaba sobre la ayuda de abajo o un panel se salia de la pantalla.
+    ///  - la lista principal vive en un "lienzo virtual" de al menos 1000 de alto, encogido desde la esquina
+    ///  - los paneles se encogen enteros si no caben
+    /// Se llama al construir cada pantalla y en cada cuadro (la resolucion puede cambiar desde Opciones).
+    /// </summary>
+    void AjustarAlLienzo(Pantalla p)
+    {
+        if (p == null || raizUI == null) return;
+        var l = raizUI.rect;
+        if (l.width < 200f || l.height < 200f) return;      // el lienzo aun no tiene tamaño
+        if (p.frente != null)
+        {
+            float altoVirtual = Mathf.Max(l.height, 1000f), s = l.height / altoVirtual;
+            var rt = (RectTransform)p.frente.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0, 1); rt.pivot = new Vector2(0, 1);
+            rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = new Vector2(l.width / s, altoVirtual);
+            rt.localScale = new Vector3(s, s, 1f);
+        }
+        if (p.caja != null)
+        {
+            var tam = p.caja.sizeDelta;
+            float s = Mathf.Min(1f, (l.width - 40f) / tam.x, (l.height - 40f) / tam.y);
+            p.caja.localScale = new Vector3(s, s, 1f);
+        }
+    }
+
+    /// <summary>El logo y la lista principal solo se ven cuando la lista es la pantalla de arriba.</summary>
+    void MostrarFrente()
+    {
+        foreach (var q in pila)
+            if (q.esLista && q.frente != null && q.frente.activeSelf != (q == Actual)) q.frente.SetActive(q == Actual);
     }
 
     void Atras()
@@ -742,6 +803,7 @@ public class MenuUI : MonoBehaviour
         if (p.pestana >= 0 && pestanas != null) { foreach (var q in pestanas) if (q != null) Destroy(q.raiz); pestanas = null; }
         else Destroy(p.raiz);
         Actual.raiz.SetActive(true);
+        MostrarFrente();
         Resaltar(Actual, true);
     }
 
@@ -922,6 +984,7 @@ public class MenuUI : MonoBehaviour
     {
         var p = Actual;
         if (p == null) return;
+        foreach (var q in pila) AjustarAlLienzo(q);
         if (p.descripcion != null && p.descripciones != null)
             p.descripcion.text = p.indice >= 0 && p.indice < p.descripciones.Length ? p.descripciones[p.indice] : "";
         float k = 1f - Mathf.Exp(-DT * 18f);
@@ -1059,7 +1122,7 @@ public class MenuUI : MonoBehaviour
     {
         if (abierto || ocupado) return false;
         if (!Input.GetKeyDown(KeyCode.Escape)) return false;
-        if (IntroDespertar.Activa || GestorPartida.Muerto || MapaUI.BloqueaPausa || PanelMisiones.BloqueaPausa || FinalJuego.Activo) return false;
+        if (IntroDespertar.Activa || GestorPartida.Muerto || MapaUI.BloqueaPausa || PanelMisiones.BloqueaPausa || FinalJuego.Activo || PanelAdmin.Abierto) return false;
         var pc = FindAnyObjectByType<PlayerController>();
         if (pc != null && pc.InventarioAbierto) return false;
         if (ControladorInventario.Instance != null && ControladorInventario.Instance.IsOpen) return false;
@@ -1087,6 +1150,7 @@ public class MenuUI : MonoBehaviour
         if (!abierto) return;
         // vuelve a la lista principal
         while (pila.Count > 1) { var p = Actual; pila.RemoveAt(pila.Count - 1); if (p.pestana >= 0 && pestanas != null) { foreach (var q in pestanas) if (q != null) Destroy(q.raiz); pestanas = null; } else Destroy(p.raiz); }
+        MostrarFrente();
         Ajustes.Guardar();
         abierto = false;
         Sonar(recursos.sonidoAtras);

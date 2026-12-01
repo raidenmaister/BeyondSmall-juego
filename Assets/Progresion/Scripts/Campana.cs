@@ -317,6 +317,7 @@ public class Campana : MonoBehaviour
         {
             musica = gameObject.AddComponent<AudioSource>();
             musica.spatialBlend = 0f; musica.ignoreListenerPause = false; musica.playOnAwake = false;
+            musica.priority = 0;        // en la hecatombe suenan decenas de bichos: que la musica nunca se quede sin voz
         }
         musica.clip = clip; musica.loop = bucle; musica.volume = 0f; volMusica = vol;
         musica.Play();

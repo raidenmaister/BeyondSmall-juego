@@ -132,11 +132,14 @@ public class GestorPartida : MonoBehaviour
             pr.maxParticleSize = Mathf.Min(pr.maxParticleSize, 0.12f);
         gameObject.AddComponent<FinalJuego>();
         gameObject.AddComponent<Trucos>();
+        gameObject.AddComponent<PanelAdmin>();      // F1: panel de pruebas (ir a cada zona, curar, hora, etc.)
+        gameObject.AddComponent<MusicaJuego>();     // musica de fondo: dia, noche y combate
 
         if (Partida.NochePeligrosa)
         {
             var sp = new GameObject("BichosNocturnos").AddComponent<SpawnerNocturno>();
             sp.transform.SetParent(transform, false);
+            sp.Configurar(Partida.Dif);
             sp.Preparar(enemigos.Values);
         }
         Debug.Log($"[Partida] ranura {Partida.RanuraActual + 1}, {Partida.Nombre(Partida.Dif)}: {items.Count} objetos y {enemigos.Count} bichos registrados");
