@@ -61,6 +61,9 @@ public class CreatureBlocker : MonoBehaviour
         if (empuje.sqrMagnitude > 0f)
         {
             empuje = Vector3.ClampMagnitude(empuje, empujeMaximo);
+            // un Move solo horizontal deja cc.isGrounded en false: si estaba en el suelo, se empuja tambien
+            // un pelin hacia abajo para que siga pisando (si no, rodeado de bichos no se podia saltar ni pegar)
+            if (cc.isGrounded) empuje.y = -0.05f;
             cc.Move(empuje);   // Move respeta paredes y suelo
         }
     }

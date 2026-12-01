@@ -47,6 +47,10 @@ public class PlayerController : MonoBehaviour
     public System.Action AlSaltar;
     private Vector3 lastSafePosition;
     private bool isGrounded;
+    // Suelo segun el ULTIMO Move vertical de este script. controller.isGrounded solo refleja el ultimo Move de
+    // cualquiera: CreatureBlocker (bichos alrededor), la corriente de la cloaca o el Rey Rata mueven al jugador en
+    // horizontal despues y lo dejaban "en el aire" -> rodeado de bichos no se podia saltar ni pegar.
+    private bool sueloPropio = true;
 
     [Header("Combate y Combo")]
     public float chargeThreshold = 0.35f;
@@ -112,7 +116,7 @@ public class PlayerController : MonoBehaviour
             return; 
         }
 
-        isGrounded = controller.isGrounded;
+        isGrounded = sueloPropio || controller.isGrounded;
         if (animator != null) animator.SetBool("IsGrounded", isGrounded);
 
         if (isGrounded)
@@ -226,6 +230,7 @@ public class PlayerController : MonoBehaviour
         }
 
         var flags = controller.Move(velocity * Time.deltaTime);
+        sueloPropio = (flags & CollisionFlags.Below) != 0;
         if ((flags & CollisionFlags.Above) != 0 && velocity.y > 0f && !CorregirEsquina())
             velocity.y = 0f;        // cabezazo de verdad: empieza a caer
 

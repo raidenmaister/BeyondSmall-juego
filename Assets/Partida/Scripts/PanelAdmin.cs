@@ -9,6 +9,8 @@ using UnityEngine;
 ///             arbol y de la alcantarilla, y directo a los cuatro jefes (Reina Hormiga, Reina Abeja, Rey Rata, Bolita).
 ///   JUGADOR   curar, invulnerable, baterias, armas y materiales.
 ///   MUNDO     la hora, matar a los bichos cercanos, guardar y ver el final.
+///   JEFES     derrotar a cada jefe con un boton (aunque aun no le toque) y que suelte su bateria.
+///   ARMAS     cada arma con un boton: te la da y la pone en tu mano (o vuelves a los puños).
 /// Cada destino busca suelo firme y despejado junto a su objetivo (no hay coordenadas fijas: si un builder
 /// mueve una zona, el panel la sigue encontrando). Abajo se ve donde quedaste y en que zona te detecta el juego.
 /// Mientras esta abierto el jugador y la camara no responden, pero el juego no se pausa.
@@ -33,7 +35,7 @@ public class PanelAdmin : MonoBehaviour
     bool bloqueadoAntes;
     MonoBehaviour[] camaraInput;
     string estado = "";
-    GUIStyle eTitulo, eBoton, eTexto, eFondo, eChico;
+    GUIStyle eTitulo, eBoton, eBotonChico, eTexto, eFondo, eChico;
     Texture2D texFondo;
 
     void Awake() { instancia = this; }
@@ -325,6 +327,94 @@ public class PanelAdmin : MonoBehaviour
         Decir(n > 0 ? "Bichos eliminados: " + n : "No hay bichos a menos de 45 unidades");
     }
 
+    // ------------------------------------------------------------------ combate: jefes y armas
+    /// <summary>Derrota a un jefe por su tipo de Campana ("Bolita", "ReinaAbeja", "ReinaHormiga", "ReyRata").
+    /// Ignora el sello de orden y las armaduras; suelta su bateria como si lo hubieras vencido.</summary>
+    public static string DerrotarJefe(string tipo)
+    {
+        if (instancia == null) return "Sin panel";
+        string r = instancia.Derrotar(tipo);
+        instancia.Decir(r);
+        return r;
+    }
+
+    string Derrotar(string tipo)
+    {
+        if (tipo == "Bolita")
+        {
+            var hl = Hamsterlandia.Instancia;
+            if (hl == null) return "No encontre Hamsterlandia";
+            return hl.RendirsePorPanel() ? "Bolita se rindio: la pila verde esta en tu mochila" : "Bolita ya estaba vencida";
+        }
+        Component jefe = null;
+        if (tipo == "ReinaAbeja") jefe = FindAnyObjectByType<ReinaAbeja>(FindObjectsInactive.Include);
+        else if (tipo == "ReinaHormiga") jefe = FindAnyObjectByType<ReinaHormiga>(FindObjectsInactive.Include);
+        else if (tipo == "ReyRata") jefe = FindAnyObjectByType<ReyRata>(FindObjectsInactive.Include);
+        string nombre = NombreJefe(tipo);
+        var rh = jefe != null ? jefe.GetComponent<RatHealth>() : null;
+        if (rh == null) return "No encontre a " + nombre;
+        if (rh.IsDead) return nombre + " ya estaba derrotado";
+        if (!rh.gameObject.activeInHierarchy) rh.gameObject.SetActive(true);
+        // ni el sello de la Campana (jefes en orden) ni la armadura del jefe frenan el golpe del panel
+        var inmune = RatHealth.Inmune; var filtro = rh.DamageFilter;
+        RatHealth.Inmune = null; rh.DamageFilter = null;
+        try { rh.TakeDamage(rh.MaxHealth * 10f + 999999f); }
+        finally { RatHealth.Inmune = inmune; if (!rh.IsDead) rh.DamageFilter = filtro; }
+        if (!rh.IsDead) return "No pude derrotar a " + nombre;
+        return tipo == "ReyRata" ? "Derrotaste al Rey Rata (la corriente te saca con su bateria)"
+                                 : "Derrotaste a " + nombre + ": su bateria cae junto a su cuerpo";
+    }
+
+    static readonly string[] Jefes = { "Bolita", "ReinaAbeja", "ReinaHormiga", "ReyRata" };
+
+    static string NombreJefe(string tipo)
+    {
+        switch (tipo)
+        {
+            case "Bolita": return "Bolita";
+            case "ReinaAbeja": return "la Reina Abeja";
+            case "ReinaHormiga": return "la Reina Hormiga";
+            case "ReyRata": return "el Rey Rata";
+        }
+        return tipo;
+    }
+
+    static bool JefeHecho(string tipo) => Campana.Instancia != null && Campana.Instancia.Hecho(tipo);
+
+    void DerrotarTodos()
+    {
+        int n = 0;
+        // en el orden de la Campana; el Rey Rata al final (su corriente te lleva a la superficie)
+        foreach (var t in Jefes)
+        {
+            if (JefeHecho(t)) continue;
+            Derrotar(t);
+            if (JefeHecho(t)) n++;
+        }
+        Decir(n > 0 ? n + " jefes derrotados. Recoge sus baterias o usa \"Dame las baterias que faltan\"" : "Ya no quedan jefes");
+    }
+
+    /// <summary>Da el arma (si no la tenias) y la pone en la mano. null = puños.</summary>
+    public static bool DarYEquipar(string id)
+    {
+        if (instancia == null) return false;
+        return instancia.Empunar(id == null ? null : Armas.Buscar(id));
+    }
+
+    bool Empunar(Armas.Def d)
+    {
+        var armas = Armas.Instancia;
+        if (armas == null) { Decir("El jugador no tiene el sistema de armas"); return false; }
+        if (d == null) { armas.Equipar(null); Decir("A puñetazos"); return true; }
+        var inv = ControladorInventario.Instance;
+        if (inv == null) return false;
+        if (inv.GetTotalCount(d.id) <= 0 && !inv.AddItem(d.id, inv.GetIconByName(d.id), 1))
+        { Decir("No cabe " + d.nombre + " en la mochila"); return false; }
+        armas.Equipar(d);
+        Decir("En la mano: " + d.nombre + " (" + d.danio + " de daño)");
+        return Armas.Equipada == d;
+    }
+
     void Guardar()
     {
         bool ok = GestorPartida.Instancia != null && GestorPartida.Instancia.GuardarManual();
@@ -348,6 +438,8 @@ public class PanelAdmin : MonoBehaviour
         eChico = new GUIStyle(eTexto) { fontSize = 15 }; eChico.normal.textColor = new Color(0.75f, 0.8f, 0.85f);
         eBoton = new GUIStyle(GUI.skin.button) { fontSize = 18, alignment = TextAnchor.MiddleLeft, fixedHeight = 36 };
         eBoton.padding = new RectOffset(12, 8, 4, 4);
+        eBotonChico = new GUIStyle(eBoton) { fontSize = 16, fixedHeight = 34 };
+        eBotonChico.padding = new RectOffset(8, 4, 4, 4);
     }
 
     void OnGUI()
@@ -358,7 +450,7 @@ public class PanelAdmin : MonoBehaviour
         float k = Screen.height / 1080f;
         GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(k, k, 1f));
         float ancho = Screen.width / k;
-        var r = new Rect(Mathf.Max(20f, (ancho - 1360f) * 0.5f), 70f, Mathf.Min(1360f, ancho - 40f), 900f);
+        var r = new Rect(Mathf.Max(20f, (ancho - 1780f) * 0.5f), 70f, Mathf.Min(1780f, ancho - 40f), 900f);
         GUI.Box(r, GUIContent.none, eFondo);
         GUILayout.BeginArea(new Rect(r.x + 24f, r.y + 16f, r.width - 48f, r.height - 32f));
 
@@ -372,14 +464,14 @@ public class PanelAdmin : MonoBehaviour
 
         GUILayout.BeginHorizontal();
         // ---- ir a
-        GUILayout.BeginVertical(GUILayout.Width(470f));
+        GUILayout.BeginVertical(GUILayout.Width(420f));
         GUILayout.Label("IR A", eTitulo);
         foreach (var d in destinos) if (GUILayout.Button(d.nombre, eBoton)) Ir(d);
         GUILayout.EndVertical();
-        GUILayout.Space(24f);
+        GUILayout.Space(20f);
 
         // ---- jugador
-        GUILayout.BeginVertical(GUILayout.Width(390f));
+        GUILayout.BeginVertical(GUILayout.Width(340f));
         GUILayout.Label("JUGADOR", eTitulo);
         if (GUILayout.Button("Curar y saciar", eBoton)) Curar();
         if (GUILayout.Button("Invulnerable: " + (Invulnerable ? "SI" : "NO"), eBoton)) { Invulnerable = !Invulnerable; Decir(Invulnerable ? "Ya no recibes daño" : "Vuelves a recibir daño"); }
@@ -390,10 +482,10 @@ public class PanelAdmin : MonoBehaviour
         if (GUILayout.Button("Dame 5 de cada material", eBoton)) Dar(Catalogo.Tipo.Material, 5, "tipos de material");
         if (GUILayout.Button("Dame vendas y pociones", eBoton)) Dar(Catalogo.Tipo.Curacion, 3, "curaciones");
         GUILayout.EndVertical();
-        GUILayout.Space(24f);
+        GUILayout.Space(20f);
 
         // ---- mundo
-        GUILayout.BeginVertical();
+        GUILayout.BeginVertical(GUILayout.Width(330f));
         GUILayout.Label("MUNDO", eTitulo);
         if (GUILayout.Button("Hora: mañana (9:00)", eBoton)) Hora(9f, "de mañana");
         if (GUILayout.Button("Hora: atardecer (18:30)", eBoton)) Hora(18.5f, "el atardecer");
@@ -408,6 +500,38 @@ public class PanelAdmin : MonoBehaviour
         GUILayout.Label("Bichos extra por dificultad: " + (sp == null ? "ninguno (solo en Dificil y Extremo)" : sp.Vivos + " vivos  ·  tope de noche " + sp.maxExtras + ", de dia " + sp.maxExtrasDia), eChico);
         var dn = DayNightCycle.Instance;
         if (dn != null) GUILayout.Label("Hora: " + Mathf.FloorToInt(dn.hora).ToString("00") + ":" + Mathf.FloorToInt(dn.hora % 1f * 60f).ToString("00"), eChico);
+        GUILayout.EndVertical();
+        GUILayout.Space(20f);
+
+        // ---- combate: jefes y armas
+        GUILayout.BeginVertical();
+        GUILayout.Label("JEFES", eTitulo);
+        foreach (var t in Jefes)
+        {
+            bool hecho = JefeHecho(t);
+            GUI.enabled = !hecho;
+            string n = NombreJefe(t);
+            string accion = n.StartsWith("el ") ? "Derrotar al " + n.Substring(3) : "Derrotar a " + n;
+            if (GUILayout.Button(hecho ? char.ToUpper(n[0]) + n.Substring(1) + ": derrotado" : accion, eBoton)) Decir(Derrotar(t));
+            GUI.enabled = true;
+        }
+        if (GUILayout.Button("Derrotar a todos los jefes", eBoton)) DerrotarTodos();
+        GUILayout.Space(10f);
+        GUILayout.Label("ARMAS", eTitulo);
+        GUILayout.Label("Clic: te la da y la pone en tu mano.  En la mano: " + (Armas.Equipada != null ? Armas.Equipada.nombre : "puños"), eChico);
+        var todas = Armas.Todas;
+        for (int i = 0; i < todas.Count; i += 2)
+        {
+            GUILayout.BeginHorizontal();
+            for (int j = i; j < i + 2 && j < todas.Count; j++)
+            {
+                var d = todas[j];
+                bool enMano = Armas.Equipada == d;
+                if (GUILayout.Button((enMano ? "> " : "") + d.nombre, eBotonChico)) Empunar(d);
+            }
+            GUILayout.EndHorizontal();
+        }
+        if (GUILayout.Button((Armas.Equipada == null ? "> " : "") + "Puños (sin arma)", eBotonChico)) Empunar(null);
         GUILayout.EndVertical();
         GUILayout.EndHorizontal();
 

@@ -437,6 +437,26 @@ public class Hamsterlandia : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Panel de pruebas (F1): cuenta como haber escapado con la pila. La pila verde va a la mochila (si seguia en
+    /// su pedestal) y el parque queda en calma con Bolita en su rueda. Devuelve false si ya estaba vencida.
+    /// </summary>
+    public bool RendirsePorPanel()
+    {
+        if (estado == Estado.Calma) return false;
+        StopAllCoroutines();
+        rutinaFuncion = null; reiniciando = false; tAtorado = -1f;
+        if (bateria != null && bateria.activeInHierarchy)
+        {
+            var inv = ControladorInventario.Instance;
+            if (inv != null) inv.AddItem(MaquinaCrecimiento.ItemBateria, inv.GetIconByName(MaquinaCrecimiento.ItemBateria), 1);
+            bateria.SetActive(false);
+        }
+        Estadisticas.Actual.escapesBolita++;
+        EntrarCalma(true);
+        return true;
+    }
+
     void EntrarCalma(bool inmediato)
     {
         estado = Estado.Calma;
